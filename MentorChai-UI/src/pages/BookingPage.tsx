@@ -1,19 +1,21 @@
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft, CalendarClock, Clock3 } from "lucide-react"
+import { ArrowLeft, Clock3 } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { BookingForm } from "@/features/booking/BookingForm"
 import { PresenceDot, VerifiedBadge } from "@/features/profile/ProfileBadges"
 import { fetchPublicMentor } from "@/features/profile/api"
 import { formatPrice, getInitials } from "@/lib/utils"
 
 /**
- * Demo booking page — placeholder until the real booking flow is built.
- * Reached from the (online-only) Book buttons on mentor cards/profiles.
+ * Instant booking page — reached from the (online-only) Book buttons on
+ * mentor cards/profiles. Pay Now redirects to SSLCommerz; on success the
+ * student lands on the dashboard where the paid session can be joined.
  */
 export function BookingPage() {
   const { id = "" } = useParams()
@@ -99,29 +101,20 @@ export function BookingPage() {
         </CardContent>
       </Card>
 
-      {/* Built-later placeholder */}
-      <Card className="mt-6 border-dashed">
-        <CardHeader className="items-center pb-2 text-center">
-          <span className="mb-2 flex size-14 items-center justify-center rounded-full bg-secondary text-primary">
-            <CalendarClock className="size-7" aria-hidden />
-          </span>
-          <CardTitle className="text-xl">Booking is coming soon</CardTitle>
-          <CardDescription className="max-w-md">
-            This booking page will be built later. Session scheduling, duration selection
-            and payment will live here — check back soon!
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-col justify-center gap-3 pb-6 sm:flex-row">
-          <Button asChild variant="outline">
-            <Link to={`/mentors/${user.id}`}>
-              <ArrowLeft aria-hidden /> Back to mentor profile
-            </Link>
-          </Button>
-          <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
-            <Link to="/mentors">Browse other mentors</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      <div className="mt-6">
+        <BookingForm mentor={user} />
+      </div>
+
+      <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+        <Button asChild variant="outline">
+          <Link to={`/mentors/${user.id}`}>
+            <ArrowLeft aria-hidden /> Back to mentor profile
+          </Link>
+        </Button>
+        <Button asChild variant="ghost">
+          <Link to="/mentors">Browse other mentors</Link>
+        </Button>
+      </div>
     </main>
   )
 }

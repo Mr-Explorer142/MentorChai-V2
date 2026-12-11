@@ -22,6 +22,7 @@ import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProfilePage } from "@/pages/ProfilePage"
 import { RegisterPage } from "@/pages/RegisterPage"
 import { StudentProfilePage } from "@/pages/StudentProfilePage"
+import { VideoSessionPage } from "@/pages/VideoSessionPage"
 
 /**
  * Scroll management for SPA navigation.
@@ -101,6 +102,14 @@ export const router = createBrowserRouter([
         ),
       },
       { path: "/students/:id", element: <StudentProfilePage /> },
+      {
+        path: "/sessions/:id/video",
+        element: (
+          <ProtectedRoute>
+            <VideoSessionPage />
+          </ProtectedRoute>
+        ),
+      },
       {
         path: "/profile",
         element: (

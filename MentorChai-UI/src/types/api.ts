@@ -129,6 +129,8 @@ export interface MentorshipSession {
   duration_minutes: number
   status: SessionStatus
   price: number
+  payment_status?: "pending" | "paid" | "failed" | "cancelled"
+  paid_at?: string | null
   review?: Review | null
 }
 

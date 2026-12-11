@@ -15,9 +15,11 @@ class Session extends Model
 
     protected $table = 'mentorship_sessions';
 
-    protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price'];
+    protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price', 'payment_status', 'tran_id', 'val_id', 'paid_at'];
 
     public const STATUSES = ['scheduled', 'live', 'completed', 'cancelled'];
+
+    public const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'cancelled'];
 
     protected function casts(): array
     {
@@ -25,6 +27,7 @@ class Session extends Model
             'scheduled_at' => 'datetime',
             'duration_minutes' => 'integer',
             'price' => 'decimal:2',
+            'paid_at' => 'datetime',
         ];
     }
 

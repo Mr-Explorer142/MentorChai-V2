@@ -1,11 +1,15 @@
-import { CalendarClock, GraduationCap, Star } from "lucide-react"
-import { Link } from "react-router-dom"
+import { useQueryClient } from "@tanstack/react-query"
+import { CalendarClock, GraduationCap, Star, Video } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useMySessions } from "@/features/sessions/api"
+import { getApiErrorMessage } from "@/lib/api-client"
+import { updateSessionStatus, useMySessions } from "@/features/sessions/api"
 import { StatsCharts } from "@/features/sessions/StatsCharts"
 import { formatPrice } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
@@ -21,6 +25,39 @@ const statusStyles: Record<SessionStatus, string> = {
 export function DashboardPage() {
   const user = useAuthStore((state) => state.user)
   const { data: sessions, isLoading } = useMySessions()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [joiningId, setJoiningId] = useState<number | null>(null)
+
+  // Landing from SSLCommerz: ?payment=success|failed|cancelled&session=…
+  useEffect(() => {
+    const payment = searchParams.get("payment")
+    if (!payment) {
+      return
+    }
+    if (payment === "success") {
+      toast.success("Payment successful — your session is ready to join!")
+    } else if (payment === "failed") {
+      toast.error("Payment failed. Please try booking again.")
+    } else if (payment === "cancelled") {
+      toast.error("Payment was cancelled.")
+    }
+    void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
+    setSearchParams({}, { replace: true })
+  }, [searchParams, queryClient, setSearchParams])
+
+  async function handleJoin(sessionId: number) {
+    setJoiningId(sessionId)
+    try {
+      await updateSessionStatus(sessionId, "live")
+      void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
+      navigate(`/sessions/${sessionId}/video`)
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, "Could not join the session. Please try again."))
+      setJoiningId(null)
+    }
+  }
 
   if (!user) {
     return null
@@ -139,7 +176,23 @@ export function DashboardPage() {
                       · {session.duration_minutes} min · {formatPrice(session.price)}
                     </p>
                   </div>
-                  <Badge className={statusStyles[session.status]}>{session.status}</Badge>
+                  <div className="flex items-center gap-2">
+                    {session.payment_status && session.payment_status !== "paid" && (
+                      <Badge variant="outline">payment {session.payment_status}</Badge>
+                    )}
+                    <Badge className={statusStyles[session.status]}>{session.status}</Badge>
+                    {session.payment_status === "paid" &&
+                      (session.status === "scheduled" || session.status === "live") && (
+                        <Button
+                          size="sm"
+                          className="bg-accent text-accent-foreground hover:bg-accent/90"
+                          disabled={joiningId === session.id}
+                          onClick={() => void handleJoin(session.id)}
+                        >
+                          <Video aria-hidden /> {joiningId === session.id ? "Joining…" : "Join Now"}
+                        </Button>
+                      )}
+                  </div>
                 </li>
               ))}
             </ul>

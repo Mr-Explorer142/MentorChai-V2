@@ -15,8 +15,8 @@ class DashboardStatsController extends Controller
 
         // All-time totals (completed sessions only).
         $totalsQuery = $user->isMentor()
-            ? $user->mentoringSessions()->where('status', 'completed')
-            : $user->bookedSessions()->where('status', 'completed');
+            ? $user->mentoringSessions()->where('status', 'completed')->where('payment_status', 'paid')
+            : $user->bookedSessions()->where('status', 'completed')->where('payment_status', 'paid');
 
         $totals = [
             'money' => round((float) $totalsQuery->sum('price'), 2),

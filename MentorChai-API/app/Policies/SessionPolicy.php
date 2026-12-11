@@ -22,6 +22,12 @@ class SessionPolicy
         return $user->isMentor();
     }
 
+    /** A student books an instant session with a mentor (not with themselves). */
+    public function book(User $user, User $mentor): bool
+    {
+        return $user->isStudent() && $user->id !== $mentor->id && $mentor->isMentor();
+    }
+
     public function update(User $user, Session $session): bool
     {
         return $user->id === $session->mentor_id || $user->id === $session->student_id;

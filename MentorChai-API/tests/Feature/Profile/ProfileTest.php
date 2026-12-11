@@ -212,11 +212,11 @@ class ProfileTest extends TestCase
 
         Session::create([
             'title' => 'Done this month', 'mentor_id' => $mentor->id, 'student_id' => $student->id,
-            'scheduled_at' => now(), 'duration_minutes' => 30, 'status' => 'completed', 'price' => 300,
+            'scheduled_at' => now(), 'duration_minutes' => 30, 'status' => 'completed', 'price' => 300, 'payment_status' => 'paid',
         ]);
         Session::create([
             'title' => 'Done last month', 'mentor_id' => $mentor->id, 'student_id' => $student->id,
-            'scheduled_at' => now()->subMonth(), 'duration_minutes' => 60, 'status' => 'completed', 'price' => 600,
+            'scheduled_at' => now()->subMonth(), 'duration_minutes' => 60, 'status' => 'completed', 'price' => 600, 'payment_status' => 'paid',
         ]);
         Session::create([
             'title' => 'Not done', 'mentor_id' => $mentor->id, 'student_id' => $student->id,

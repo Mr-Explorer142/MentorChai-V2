@@ -2,9 +2,11 @@
 
 use App\Http\Controllers\Api\V1\AchievementController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\DashboardStatsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MentorController;
+use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SessionController;
@@ -23,6 +25,12 @@ Route::prefix('v1')->group(function () {
     Route::get('/mentors/{user}', [MentorController::class, 'show'])->name('mentors.show');
     Route::get('/mentors/{user}/sessions', [MentorController::class, 'sessions'])->name('mentors.sessions');
     Route::get('/mentors/{user}/reviews', [MentorController::class, 'reviews'])->name('mentors.reviews');
+
+    // SSLCommerz callbacks (called by the gateway, not the browser app).
+    Route::post('/payments/sslcommerz/success', [PaymentController::class, 'success'])->name('payments.sslcommerz.success');
+    Route::post('/payments/sslcommerz/fail', [PaymentController::class, 'fail'])->name('payments.sslcommerz.fail');
+    Route::post('/payments/sslcommerz/cancel', [PaymentController::class, 'cancel'])->name('payments.sslcommerz.cancel');
+    Route::post('/payments/sslcommerz/ipn', [PaymentController::class, 'ipn'])->name('payments.sslcommerz.ipn');
 
     Route::get('/students/{user}', [StudentController::class, 'show'])->name('students.show');
     Route::get('/students/{user}/reviews', [StudentController::class, 'reviews'])->name('students.reviews');
@@ -51,5 +59,7 @@ Route::prefix('v1')->group(function () {
         Route::patch('/sessions/{session}/status', [SessionController::class, 'updateStatus'])->name('sessions.status');
 
         Route::post('/sessions/{session}/reviews', [ReviewController::class, 'store'])->name('sessions.reviews.store');
+
+        Route::post('/mentors/{user}/book', BookingController::class)->name('mentors.book');
     });
 });

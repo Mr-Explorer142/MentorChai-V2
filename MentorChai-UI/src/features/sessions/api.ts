@@ -9,6 +9,16 @@ export async function fetchMySessions(): Promise<MentorshipSession[]> {
   return data.data
 }
 
+export async function fetchSession(id: string): Promise<MentorshipSession> {
+  const { data } = await apiClient.get<{ data: MentorshipSession }>(`/sessions/${id}`)
+  return data.data
+}
+
+export async function updateSessionStatus(id: number, status: MentorshipSession["status"]): Promise<MentorshipSession> {
+  const { data } = await apiClient.patch<{ data: MentorshipSession }>(`/sessions/${id}/status`, { status })
+  return data.data
+}
+
 export function useMySessions() {
   const token = useAuthStore((state) => state.token)
   return useQuery({
