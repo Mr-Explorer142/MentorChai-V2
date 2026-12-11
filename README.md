@@ -325,9 +325,8 @@ logged in; `is_online` = last seen within 3 minutes.
 
 ## Author
 
-- GitHub: [@your-username](https://github.com/your-username) *(TODO)*
-- LinkedIn: [your-linkedin](https://www.linkedin.com/in/your-linkedin) *(TODO)*
-- Built with ☕ — appropriately.
+- GitHub: [@your-username](https://github.com/your-username)
+- LinkedIn: [your-linkedin](https://www.linkedin.com/in/your-linkedin)
 
 ## License
 
