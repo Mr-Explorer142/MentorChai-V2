@@ -1,4 +1,4 @@
-# ☕ MentorChai
+# MentorChai
 
 > **Short, flexible, affordable live mentorship — learn in real time, in minutes, not months.**
 
@@ -10,12 +10,6 @@
 [![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-4.24-000000?logo=shadcnui&logoColor=white)](https://ui.shadcn.com)
 [![Zustand](https://img.shields.io/badge/Zustand-5.1-000000)](https://zustand.docs.pmnd.rs)
 [![TanStack Query](https://img.shields.io/badge/TanStack_Query-5.108-FF4154?logo=reactquery&logoColor=white)](https://tanstack.com/query)
-
-![MentorChai light theme — TODO screenshot](docs/screenshots/home-light.png)
-![MentorChai dark theme — TODO screenshot](docs/screenshots/home-dark.png)
-
-> 📸 **Screenshots:** run both apps (below), open <http://localhost:5173>, and capture
-> `docs/screenshots/home-light.png` / `home-dark.png` here.
 
 ---
 
@@ -31,20 +25,20 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 
 ## Key features
 
-- 🔴 **Real-time sessions** — mentor & student dashboards sync instantly (Reverb broadcasting)
-- 🕐 **Short, flexible slots** — 15 / 30 / 45 / 60-minute sessions, booked around your day
-- 💸 **Affordable pricing** — pay-per-session, transparent mentor-set rates, no subscription
-- ✅ **Verified mentors** — reviewed profiles, expertise tags, cached ratings
-- ⭐ **Reviews & progress** — one review per completed session, mentor rating stays in sync
-- 👤 **Professional public profiles** for both roles — education history (SSC→PhD, institution + result),
+- **Real-time sessions** — mentor & student dashboards sync instantly (Reverb broadcasting)
+- **Short, flexible slots** — 15 / 30 / 45 / 60-minute sessions, booked around your day
+- **Affordable pricing** — pay-per-session, transparent mentor-set rates, no subscription
+- **Verified mentors** — reviewed profiles, expertise tags, cached ratings
+- **Reviews & progress** — one review per completed session, mentor rating stays in sync
+- **Professional public profiles** for both roles — education history (SSC→PhD, institution + result),
   preferred working hours, achievements, occupation — with student reviews on mentor profiles
-- 🪪 **Verified mentors** — badge + listing only when the profile is 100% complete **and** manually
+- **Verified mentors** — badge + listing only when the profile is 100% complete **and** manually
   verified in the database (`is_verified`); NID/occupation documents are stored privately
-- 🟢 **Online/offline presence** — heartbeat keeps mentor cards/profiles showing who's live now
-- 📊 **Dashboard charts (Recharts)** — earnings (mentors) / spending (students) + session minutes, last 6 months
-- 🔐 **Token auth** — Laravel Sanctum Bearer tokens, role-based (`mentor` / `student`) accounts
-- 🌓 **Teal + Amber design system** with a persistent Light / Dark / System theme toggle (no flash)
-- 📱 **Accessible & responsive** — semantic HTML, focus rings, `prefers-reduced-motion` support, mobile sheet menu
+- **Online/offline presence** — heartbeat keeps mentor cards/profiles showing who's live now
+- **Dashboard charts (Recharts)** — earnings (mentors) / spending (students) + session minutes, last 6 months
+- **Token auth** — Laravel Sanctum Bearer tokens, role-based (`mentor` / `student`) accounts
+- **Teal + Amber design system** with a persistent Light / Dark / System theme toggle (no flash)
+- **Accessible & responsive** — semantic HTML, focus rings, `prefers-reduced-motion` support, mobile sheet menu
 
 ## Tech stack (exact installed versions)
 
@@ -150,7 +144,7 @@ MentorChai-V2/
         └── pages/                  # Home, Login, Register, Mentors, Dashboard, 404
 ```
 
-## 🎨 Color scheme — Teal + Amber
+## Color scheme — Teal + Amber
 
 Teal is primary (navigation, links, primary buttons, focus rings); Amber is the accent
 (main CTA, ratings, badges, highlights). A subtle teal→amber gradient is used **only** for
@@ -163,9 +157,9 @@ the hero headline accent and decorative blobs. Both themes meet WCAG AA contrast
 | `--card` | `#FFFFFF` | `#112123` | Cards |
 | `--border` | `#D5E4E4` | `#1E3A3D` | Borders |
 | `--muted` / fg | `#EAF3F3` / `#4A6B6F` | `#162B2E` / `#8FB3B5` | Subtle surfaces / secondary text |
-| `--primary` 🟩 | `#0D9488` (Teal 600) | `#2DD4BF` (Teal 400) | Nav, links, primary buttons |
+| `--primary` | `#0D9488` (Teal 600) | `#2DD4BF` (Teal 400) | Nav, links, primary buttons |
 | `--secondary` | `#F0FDFA` / fg `#115E59` | `#12302F` / fg `#99F6E4` | Soft teal surfaces |
-| `--accent` 🟨 | `#F59E0B` (Amber 500) | `#FBBF24` (Amber 400) | **CTA buttons**, stars, LIVE badge |
+| `--accent` | `#F59E0B` (Amber 500) | `#FBBF24` (Amber 400) | **CTA buttons**, stars, LIVE badge |
 | `--ring` | `#14B8A6` | `#2DD4BF` | Focus rings |
 | `--destructive` | `#DC2626` | `#F87171` | Errors |
 
@@ -235,7 +229,7 @@ If the API is offline, the UI gracefully falls back to sample mentors.
 | `MentorChai-UI/.env` | `VITE_API_URL` | `http://localhost:8000/api/v1` |
 | | `VITE_REVERB_*` | optional, for Echo/Reverb client |
 
-## 📡 Real-time foundation
+## Real-time foundation
 
 `PATCH /api/v1/sessions/{id}/status` fires **`SessionStatusUpdated`**
 (`app/Events/SessionStatusUpdated.php`), broadcast over Reverb (Pusher-compatible) to:
@@ -271,12 +265,12 @@ dashboard — both sides then update simultaneously without polling. Run
 | POST | `/sessions` | Sanctum (mentor) | Create session (15/30/45/60 min) |
 | GET / DELETE | `/sessions/{session}` | Sanctum (owner) | Show / delete |
 | PATCH | `/sessions/{session}/status` | Sanctum (owner) | Update status + **broadcast** |
-| POST | `/sessions/{session}/reviews` | Sanctum (booked student) | Review a completed session (1–5★) |
+| POST | `/sessions/{session}/reviews` | Sanctum (booked student) | Review a completed session (1–5 stars) |
 
 Mentorship sessions are stored in `mentorship_sessions` (the framework reserves `sessions`
 for web sessions) — the `Session` model maps to it via `protected $table`.
 
-## 🪪 Mentor verification (manual, by design)
+## Mentor verification (manual, by design)
 
 A mentor gets the **verified badge** and appears on the Mentors page only when **both** hold:
 
@@ -325,8 +319,10 @@ logged in; `is_online` = last seen within 3 minutes.
 
 ## Author
 
-- GitHub: [@your-username](https://github.com/your-username)
-- LinkedIn: [your-linkedin](https://www.linkedin.com/in/your-linkedin)
+**Tahmid Alam Tamim**
+
+- GitHub: [@Mr-Explorer142](https://github.com/Mr-Explorer142)
+- LinkedIn: [Tahmid Alam Tamim](https://www.linkedin.com/in/tahmid-alam-tamim142)
 
 ## License
 
