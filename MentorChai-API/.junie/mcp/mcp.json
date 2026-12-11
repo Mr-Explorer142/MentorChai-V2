@@ -1,0 +1,11 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "C:\\php-8.4.4\\php.exe",
+            "args": [
+                "D:\\Coding2\\Laravel\\MentorChai-V2\\MentorChai-API\\artisan",
+                "boost:mcp"
+            ]
+        }
+    }
+}

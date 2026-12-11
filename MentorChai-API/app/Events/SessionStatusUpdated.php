@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Events;
+
+use App\Models\Session;
+use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Foundation\Events\Dispatchable;
+use Illuminate\Queue\SerializesModels;
+
+/**
+ * Broadcast when a mentorship session changes status, so mentor and
+ * student dashboards update simultaneously via Laravel Reverb.
+ *
+ * Channels: private-session.{id} and private-mentor.{mentorId}
+ */
+class SessionStatusUpdated implements ShouldBroadcast
+{
+    use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public function __construct(public Session $session) {}
+
+    /**
+     * @return array<int, PrivateChannel>
+     */
+    public function broadcastOn(): array
+    {
+        return [
+            new PrivateChannel('session.'.$this->session->id),
+            new PrivateChannel('mentor.'.$this->session->mentor_id),
+        ];
+    }
+
+    public function broadcastAs(): string
+    {
+        return 'session.status.updated';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function broadcastWith(): array
+    {
+        return [
+            'session_id' => $this->session->id,
+            'title' => $this->session->title,
+            'status' => $this->session->status,
+            'mentor_id' => $this->session->mentor_id,
+            'student_id' => $this->session->student_id,
+            'scheduled_at' => $this->session->scheduled_at?->toIso8601String(),
+            'updated_at' => now()->toIso8601String(),
+        ];
+    }
+}

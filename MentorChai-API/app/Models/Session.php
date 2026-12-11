@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\SessionFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Session extends Model
+{
+    /** @use HasFactory<SessionFactory> */
+    use HasFactory;
+
+    protected $table = 'mentorship_sessions';
+
+    protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price'];
+
+    public const STATUSES = ['scheduled', 'live', 'completed', 'cancelled'];
+
+    protected function casts(): array
+    {
+        return [
+            'scheduled_at' => 'datetime',
+            'duration_minutes' => 'integer',
+            'price' => 'decimal:2',
+        ];
+    }
+
+    public function mentor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'mentor_id');
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(Review::class);
+    }
+}

@@ -1,0 +1,123 @@
+import { useEffect } from "react"
+import {
+  createBrowserRouter,
+  Outlet,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom"
+
+import { ProtectedRoute } from "@/components/common/ProtectedRoute"
+import { Footer } from "@/components/layout/Footer"
+import { Navbar } from "@/components/layout/Navbar"
+import { BookingPage } from "@/pages/BookingPage"
+import { DashboardPage } from "@/pages/DashboardPage"
+import { HomePage } from "@/pages/HomePage"
+import { LoginPage } from "@/pages/LoginPage"
+import { MentorProfilePage } from "@/pages/MentorProfilePage"
+import { FeaturesPage } from "@/pages/FeaturesPage"
+import { HowItWorksPage } from "@/pages/HowItWorksPage"
+import { MentorsPage } from "@/pages/MentorsPage"
+import { PricingPage } from "@/pages/PricingPage"
+import { NotFoundPage } from "@/pages/NotFoundPage"
+import { ProfilePage } from "@/pages/ProfilePage"
+import { RegisterPage } from "@/pages/RegisterPage"
+import { StudentProfilePage } from "@/pages/StudentProfilePage"
+
+/**
+ * Scroll management for SPA navigation.
+ *
+ * Without this, React Router swaps the page content but keeps the previous
+ * scroll offset — so navigating from the bottom of the homepage lands you
+ * halfway down the next page. Rules:
+ * - New page (PUSH/REPLACE), no hash  → jump instantly to the top
+ *   ("instant", bypassing the CSS smooth-scroll so it doesn't animate).
+ * - Same page or new page WITH a hash (e.g. /#pricing) → scroll to that
+ *   section instead of the top.
+ * - Browser Back/Forward (POP) → leave the browser's native restoration alone.
+ */
+function ScrollToTop() {
+  const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
+
+  useEffect(() => {
+    if (navigationType === "POP") {
+      return
+    }
+
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        // Wait a frame so the routed page has rendered its sections.
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "auto", block: "start" })
+        })
+        return
+      }
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior })
+  }, [pathname, hash, navigationType])
+
+  return null
+}
+
+function RootLayout() {
+  return (
+    <div className="flex min-h-screen flex-col overflow-x-clip">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
+      <ScrollToTop />
+      <Navbar />
+      <div id="main-content" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+        <Outlet />
+      </div>
+      <Footer />
+    </div>
+  )
+}
+
+export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      { path: "/", element: <HomePage /> },
+      { path: "/features", element: <FeaturesPage /> },
+      { path: "/how-it-works", element: <HowItWorksPage /> },
+      { path: "/pricing", element: <PricingPage /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/register", element: <RegisterPage /> },
+      { path: "/mentors", element: <MentorsPage /> },
+      { path: "/mentors/:id", element: <MentorProfilePage /> },
+      {
+        path: "/mentors/:id/book",
+        element: (
+          <ProtectedRoute>
+            <BookingPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: "/students/:id", element: <StudentProfilePage /> },
+      {
+        path: "/profile",
+        element: (
+          <ProtectedRoute>
+            <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/dashboard",
+        element: (
+          <ProtectedRoute>
+            <DashboardPage />
+          </ProtectedRoute>
+        ),
+      },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+])

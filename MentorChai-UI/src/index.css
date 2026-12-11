@@ -1,0 +1,266 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  MentorChai color scheme — Teal (primary) + Amber (accent / CTA)
+  Light: primary #0D9488 · accent #F59E0B · background #F8FAFA
+  Dark:  primary #2DD4BF · accent #FBBF24 · background #0B1517
+*/
+:root {
+  --radius: 0.625rem;
+
+  --background: #f8fafa;
+  --foreground: #0f2a2e;
+
+  --card: #ffffff;
+  --card-foreground: #0f2a2e;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f2a2e;
+
+  --primary: #0d9488;
+  --primary-foreground: #ffffff;
+
+  --secondary: #f0fdfa;
+  --secondary-foreground: #115e59;
+
+  --muted: #eaf3f3;
+  --muted-foreground: #4a6b6f;
+
+  --accent: #f59e0b;
+  --accent-foreground: #422006;
+
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+
+  --border: #d5e4e4;
+  --input: #d5e4e4;
+  --ring: #14b8a6;
+
+  --chart-1: #0d9488;
+  --chart-2: #f59e0b;
+  --chart-3: #115e59;
+  --chart-4: #fbbf24;
+  --chart-5: #14b8a6;
+
+  --sidebar: #f0fdfa;
+  --sidebar-foreground: #115e59;
+  --sidebar-primary: #0d9488;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaf3f3;
+  --sidebar-accent-foreground: #115e59;
+  --sidebar-border: #d5e4e4;
+  --sidebar-ring: #14b8a6;
+}
+
+.dark {
+  --background: #0b1517;
+  --foreground: #e6f4f3;
+
+  --card: #112123;
+  --card-foreground: #e6f4f3;
+
+  --popover: #112123;
+  --popover-foreground: #e6f4f3;
+
+  --primary: #2dd4bf;
+  --primary-foreground: #04201d;
+
+  --secondary: #12302f;
+  --secondary-foreground: #99f6e4;
+
+  --muted: #162b2e;
+  --muted-foreground: #8fb3b5;
+
+  --accent: #fbbf24;
+  --accent-foreground: #1c1203;
+
+  --destructive: #f87171;
+  --destructive-foreground: #1c1203;
+
+  --border: #1e3a3d;
+  --input: #1e3a3d;
+  --ring: #2dd4bf;
+
+  --chart-1: #2dd4bf;
+  --chart-2: #fbbf24;
+  --chart-3: #99f6e4;
+  --chart-4: #f59e0b;
+  --chart-5: #14b8a6;
+
+  --sidebar: #0b1517;
+  --sidebar-foreground: #e6f4f3;
+  --sidebar-primary: #2dd4bf;
+  --sidebar-primary-foreground: #04201d;
+  --sidebar-accent: #162b2e;
+  --sidebar-accent-foreground: #e6f4f3;
+  --sidebar-border: #1e3a3d;
+  --sidebar-ring: #2dd4bf;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --animate-fade-up: fade-up 0.7s ease-out both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Every interactive element shows a pointer (Tailwind v4 preflight resets buttons to default). */
+  a,
+  button:not(:disabled),
+  [role="button"],
+  select,
+  summary,
+  label[for],
+  [data-slot="tabs-trigger"],
+  [data-radix-dropdown-menu-item],
+  [data-radix-select-item] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family:
+      Inter,
+      ui-sans-system,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      sans-serif;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility text-gradient-teal-amber {
+  background-image: linear-gradient(92deg, var(--primary) 10%, var(--accent) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility hero-blob-teal {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--primary) 32%, transparent),
+    transparent
+  );
+}
+
+@utility hero-blob-amber {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 30%, transparent),
+    transparent
+  );
+}

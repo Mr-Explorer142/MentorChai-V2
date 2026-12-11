@@ -1,0 +1,55 @@
+# Dependencies & build output
+**/node_modules/
+**/vendor/
+MentorChai-UI/dist/
+MentorChai-UI/dist-ssr/
+MentorChai-API/public/build/
+MentorChai-API/public/hot
+MentorChai-API/public/storage
+.vite/
+*.tsbuildinfo
+*.local
+
+# Environment & secrets (examples stay tracked)
+.env
+.env.*
+!.env.example
+.env.backup
+.env.production
+
+# Laravel runtime state
+MentorChai-API/database/*.sqlite
+MentorChai-API/database/*.sqlite-journal
+MentorChai-API/storage/app/public/*
+!MentorChai-API/storage/app/public/.gitignore
+MentorChai-API/storage/app/private/*
+!MentorChai-API/storage/app/private/.gitignore
+MentorChai-API/storage/logs/*.log
+MentorChai-API/storage/framework/cache/data/*
+MentorChai-API/storage/framework/sessions/*
+MentorChai-API/storage/framework/views/*
+MentorChai-API/storage/pail
+MentorChai-API/bootstrap/cache/*.php
+!MentorChai-API/bootstrap/cache/.gitignore
+.phpunit.cache/
+.phpunit.result.cache
+coverage/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

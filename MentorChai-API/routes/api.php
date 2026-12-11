@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AchievementController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardStatsController;
+use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\MentorController;
+use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\ReviewController;
+use App\Http\Controllers\Api\V1\SessionController;
+use App\Http\Controllers\Api\V1\StudentController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+
+    Route::get('/health', HealthController::class)->name('health');
+
+    Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
+    Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+
+    Route::get('/mentors', [MentorController::class, 'index'])->name('mentors.index');
+    Route::get('/mentors/meta', [MentorController::class, 'meta'])->name('mentors.meta');
+    Route::get('/mentors/{user}', [MentorController::class, 'show'])->name('mentors.show');
+    Route::get('/mentors/{user}/sessions', [MentorController::class, 'sessions'])->name('mentors.sessions');
+    Route::get('/mentors/{user}/reviews', [MentorController::class, 'reviews'])->name('mentors.reviews');
+
+    Route::get('/students/{user}', [StudentController::class, 'show'])->name('students.show');
+    Route::get('/students/{user}/reviews', [StudentController::class, 'reviews'])->name('students.reviews');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+        Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::post('/auth/presence', [AuthController::class, 'presence'])->name('auth.presence');
+        Route::get('/auth/stats', DashboardStatsController::class)->name('auth.stats');
+
+        Route::patch('/profile/mentor', [ProfileController::class, 'updateMentor'])->name('profile.mentor');
+        Route::patch('/profile/student', [ProfileController::class, 'updateStudent'])->name('profile.student');
+        Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar');
+        Route::post('/profile/documents/{type}', [ProfileController::class, 'uploadDocument'])->name('profile.documents.store');
+        Route::get('/profile/documents/{type}', [ProfileController::class, 'showDocument'])->name('profile.documents.show');
+        Route::delete('/profile/documents/{type}', [ProfileController::class, 'deleteDocument'])->name('profile.documents.destroy');
+
+        Route::post('/achievements', [AchievementController::class, 'store'])->name('achievements.store');
+        Route::put('/achievements/{achievement}', [AchievementController::class, 'update'])->name('achievements.update');
+        Route::delete('/achievements/{achievement}', [AchievementController::class, 'destroy'])->name('achievements.destroy');
+
+        Route::get('/sessions', [SessionController::class, 'index'])->name('sessions.index');
+        Route::post('/sessions', [SessionController::class, 'store'])->name('sessions.store');
+        Route::get('/sessions/{session}', [SessionController::class, 'show'])->name('sessions.show');
+        Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
+        Route::patch('/sessions/{session}/status', [SessionController::class, 'updateStatus'])->name('sessions.status');
+
+        Route::post('/sessions/{session}/reviews', [ReviewController::class, 'store'])->name('sessions.reviews.store');
+    });
+});
