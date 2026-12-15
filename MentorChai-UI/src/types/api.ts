@@ -130,6 +130,7 @@ export interface MentorshipSession {
   status: SessionStatus
   price: number
   payment_status?: "pending" | "paid" | "failed" | "cancelled"
+  payment_gateway?: "sslcommerz" | "paddle"
   paid_at?: string | null
   review?: Review | null
 }

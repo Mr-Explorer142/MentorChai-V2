@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\DashboardStatsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MentorController;
+use App\Http\Controllers\Api\V1\PaddlePaymentController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ReviewController;
@@ -31,6 +32,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/payments/sslcommerz/fail', [PaymentController::class, 'fail'])->name('payments.sslcommerz.fail');
     Route::post('/payments/sslcommerz/cancel', [PaymentController::class, 'cancel'])->name('payments.sslcommerz.cancel');
     Route::post('/payments/sslcommerz/ipn', [PaymentController::class, 'ipn'])->name('payments.sslcommerz.ipn');
+
+    // Paddle: public rate quote + signature-verified webhook.
+    Route::get('/payments/paddle/exchange-rate', [PaddlePaymentController::class, 'exchangeRate'])->name('payments.paddle.exchange-rate');
+    Route::post('/payments/paddle/webhook', [PaddlePaymentController::class, 'webhook'])->name('payments.paddle.webhook');
 
     Route::get('/students/{user}', [StudentController::class, 'show'])->name('students.show');
     Route::get('/students/{user}/reviews', [StudentController::class, 'reviews'])->name('students.reviews');
@@ -61,5 +66,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/sessions/{session}/reviews', [ReviewController::class, 'store'])->name('sessions.reviews.store');
 
         Route::post('/mentors/{user}/book', BookingController::class)->name('mentors.book');
+        Route::post('/payments/paddle/verify', [PaddlePaymentController::class, 'verify'])->name('payments.paddle.verify');
     });
 });

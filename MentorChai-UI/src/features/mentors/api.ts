@@ -122,6 +122,9 @@ export function applyFiltersLocally(mentors: Mentor[], filters: MentorFilters): 
       sorted.sort((a, b) => b.studentsTaught - a.studentsTaught)
       break
   }
+  // Online mentors first (mirrors the API ordering); Array.sort is stable,
+  // so the selected sort order is preserved within each group.
+  sorted.sort((a, b) => Number(b.isOnline) - Number(a.isOnline))
   return sorted
 }
 

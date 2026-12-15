@@ -69,6 +69,37 @@ class MentorFiltersTest extends TestCase
         );
     }
 
+    public function test_online_mentors_rank_first_regardless_of_sort(): void
+    {
+        $this->makeListedMentor(
+            ['name' => 'Offline Cheap', 'last_seen_at' => now()->subHour(), 'created_at' => now()->subMinutes(10)],
+            ['hourly_rate' => 300]
+        );
+        $this->makeListedMentor(
+            ['name' => 'Online Pricey', 'last_seen_at' => now()],
+            ['hourly_rate' => 900]
+        );
+        $this->makeListedMentor(
+            ['name' => 'Offline Middle', 'last_seen_at' => null, 'created_at' => now()->subMinutes(20)],
+            ['hourly_rate' => 600]
+        );
+
+        // Default sort: the only online mentor leads; offline follow newest-first.
+        $this->assertSame(
+            ['Online Pricey', 'Offline Cheap', 'Offline Middle'],
+            $this->listedNames()
+        );
+        // Price sorts still apply within each group, but online stays first.
+        $this->assertSame(
+            ['Online Pricey', 'Offline Cheap', 'Offline Middle'],
+            $this->listedNames('sort=price_asc')
+        );
+        $this->assertSame(
+            ['Online Pricey', 'Offline Middle', 'Offline Cheap'],
+            $this->listedNames('sort=price_desc')
+        );
+    }
+
     public function test_filters_by_topic_institution_price_rating_and_online_status(): void
     {
         $this->makeListedMentor(
