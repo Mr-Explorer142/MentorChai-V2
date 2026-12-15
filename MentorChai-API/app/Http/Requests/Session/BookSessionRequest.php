@@ -23,6 +23,7 @@ class BookSessionRequest extends FormRequest
         return [
             'topic' => ['required', 'string', 'max:100'],
             'duration_minutes' => ['required', 'integer', 'in:30,60,90,120,150,180'],
+            'gateway' => ['nullable', 'string', 'in:sslcommerz,paddle'],
         ];
     }
 

@@ -77,6 +77,10 @@ class MentorController extends Controller
 
     private function applySort(Builder $query, string $sort): void
     {
+        // Online mentors (active within the last 3 minutes) always rank
+        // above offline ones; the requested sort applies within each group.
+        $query->orderByRaw('CASE WHEN last_seen_at >= ? THEN 0 ELSE 1 END', [now()->subMinutes(3)]);
+
         $profileSubquery = fn (string $column) => DB::table('mentor_profiles')
             ->select($column)
             ->whereColumn('mentor_profiles.user_id', 'users.id')

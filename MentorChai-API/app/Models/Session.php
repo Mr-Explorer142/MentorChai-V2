@@ -15,7 +15,7 @@ class Session extends Model
 
     protected $table = 'mentorship_sessions';
 
-    protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price', 'payment_status', 'tran_id', 'val_id', 'paid_at'];
+    protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price', 'payment_status', 'payment_gateway', 'paddle_transaction_id', 'paddle_amount_cents', 'exchange_rate', 'exchange_rate_date', 'tran_id', 'val_id', 'paid_at'];
 
     public const STATUSES = ['scheduled', 'live', 'completed', 'cancelled'];
 
@@ -27,6 +27,9 @@ class Session extends Model
             'scheduled_at' => 'datetime',
             'duration_minutes' => 'integer',
             'price' => 'decimal:2',
+            'paddle_amount_cents' => 'integer',
+            'exchange_rate' => 'decimal:10',
+            'exchange_rate_date' => 'date',
             'paid_at' => 'datetime',
         ];
     }

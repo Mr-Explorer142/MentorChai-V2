@@ -36,6 +36,16 @@ return [
         'testmode' => filter_var(env('SSLCZ_TESTMODE', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'paddle' => [
+        'api_key' => env('PADDLE_API_KEY'),
+        'webhook_secret' => env('PADDLE_WEBHOOK_SECRET'),
+        'environment' => env('PADDLE_ENVIRONMENT', 'sandbox'),
+        'currency' => env('PADDLE_CURRENCY', 'USD'),
+        // Optional emergency fallback only — the live rate comes from Frankfurter.
+        'fallback_bdt_usd_rate' => env('PADDLE_BDT_USD_RATE'),
+        'exchange_rate_url' => env('FRANKFURTER_RATE_URL', 'https://api.frankfurter.dev/v2/rate/bdt/usd'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

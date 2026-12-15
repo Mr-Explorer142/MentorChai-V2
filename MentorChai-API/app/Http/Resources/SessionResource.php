@@ -22,6 +22,7 @@ class SessionResource extends JsonResource
             'status' => $this->status,
             'price' => (float) $this->price,
             'payment_status' => $this->payment_status ?? 'pending',
+            'payment_gateway' => $this->payment_gateway ?? 'sslcommerz',
             'paid_at' => $this->paid_at?->toIso8601String(),
             'review' => new ReviewResource($this->whenLoaded('review')),
             'created_at' => $this->created_at?->toIso8601String(),

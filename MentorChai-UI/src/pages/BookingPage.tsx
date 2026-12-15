@@ -14,8 +14,9 @@ import { formatPrice, getInitials } from "@/lib/utils"
 
 /**
  * Instant booking page — reached from the (online-only) Book buttons on
- * mentor cards/profiles. Pay Now redirects to SSLCommerz; on success the
- * student lands on the dashboard where the paid session can be joined.
+ * mentor cards/profiles. Students pay via SSLCommerz (redirect) or the
+ * Paddle sandbox overlay; on success they land on the dashboard where
+ * the paid session can be joined.
  */
 export function BookingPage() {
   const { id = "" } = useParams()
