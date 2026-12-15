@@ -16,8 +16,8 @@
 ## Overview
 
 Online education is full of long, expensive courses nobody finishes. **MentorChai** flips
-that: book a mentor for a focused **15–60 minute live session**, get unstuck fast, and pay
-per session — from just ৳150.
+that: book a mentor for a focused **30 minute – 3 hour live session**, get unstuck fast, and pay
+per session — from just ৳150, via **SSLCommerz (BDT)** or **Paddle (USD, sandbox demonstration)**.
 
 Both sides (mentor *and* student) are live simultaneously: bookings, session status changes
 (`scheduled → live → completed`) and reviews appear on the other side instantly via
@@ -26,8 +26,9 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 ## Key features
 
 - **Real-time sessions** — mentor & student dashboards sync instantly (Reverb broadcasting)
-- **Short, flexible slots** — 15 / 30 / 45 / 60-minute sessions, booked around your day
+- **Short, flexible slots** — 30 min to 3-hour sessions (30-minute steps), booked around your day
 - **Affordable pricing** — pay-per-session, transparent mentor-set rates, no subscription
+- **Dual payments** — students choose **SSLCommerz** (BDT: bKash, Nagad, cards) or **Paddle** (USD sandbox overlay, converted at the live Frankfurter rate); if SSLCommerz isn't working, the booking page suggests Paddle for the payment demonstration
 - **Verified mentors** — reviewed profiles, expertise tags, cached ratings
 - **Reviews & progress** — one review per completed session, mentor rating stays in sync
 - **Professional public profiles** for both roles — education history (SSC→PhD, institution + result),
@@ -51,6 +52,15 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 | Laravel Sanctum | 4.5.0 | Token / SPA authentication |
 | Laravel Reverb | 1.15.0 | Real-time WebSockets |
 | Laravel Boost | 2.11.1 (dev) | AI-assisted dev guidelines |
+| SSLCommerz | sandbox/live (`SSLCZ_*`) | BDT payment gateway (bKash, Nagad, cards) with server-side validation + IPN |
+| Paddle Billing | sandbox (`PADDLE_*`) | USD payment demonstration — per-booking dynamic transactions via Paddle.js overlay |
+| Frankfurter API | `api.frankfurter.dev/v2` (no key) | Live BDT→USD reference rates for Paddle conversion (cached server-side) |
+| Cloudinary | production target | Photo/image uploads — avatars & achievement images |
+| Cloudflare R2 | production target (S3-compatible disk) | Private file uploads — NID & occupation-proof documents |
+
+> Local development uses Laravel's `local`/`public` disks. The production storage
+> targets are **Cloudinary for photos** and **Cloudflare R2 for files** (R2 is
+> reached through Laravel's S3-compatible `s3` disk via `AWS_*` env vars).
 
 ### Frontend — `MentorChai-UI`
 
@@ -68,6 +78,7 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 | React Hook Form | 7.93.0 | Forms |
 | Zod | 4.6.7 (+ `@hookform/resolvers` 7.0.13) | Validation schemas |
 | Lucide | 1.89.0 | Icons |
+| Paddle.js | CDN v2 (`cdn.paddle.com`) | Paddle sandbox overlay checkout |
 | oxlint | 1.97.0 | Lint (`npm run lint`) |
 
 ### Tooling
@@ -89,10 +100,12 @@ flowchart LR
     end
     DB[("MySQL 8<br/>or SQLite")]
     REV["Laravel Reverb<br/>WebSockets :8080"]
+    PAY["SSLCommerz (BDT) · Paddle (USD sandbox)<br/>Frankfurter live BDT→USD rates"]
 
     Pages --> RQ -->|"VITE_API_URL"| REST
     Pages --> ZS
     REST --> DB
+    REST --> PAY
     REST --> EV --> REV
     REV -.->|"private-session.{id} · private-mentor.{id}"| Pages
 ```
@@ -116,7 +129,8 @@ MentorChai-V2/
 │   ├── app/
 │   │   ├── Events/                 # SessionStatusUpdated (Reverb)
 │   │   ├── Http/
-│   │   │   ├── Controllers/Api/V1/ # Auth, Mentor, Session, Review, Health
+│   │   │   ├── Controllers/Api/V1/ # Auth, Mentor, Session, Review, Booking, Payment, PaddlePayment, Health
+│   │   ├── Services/               # SslCommerzService, PaddleService, ExchangeRateService (Frankfurter)
 │   │   │   ├── Requests/           # Auth / Session / Review Form Requests
 │   │   │   └── Resources/          # User, Mentor, Session, Review…
 │   │   ├── Models/                 # User, MentorProfile, StudentProfile, Session, Review
@@ -125,7 +139,7 @@ MentorChai-V2/
 │   ├── database/
 │   │   ├── factories/ migrations/ seeders/   # demo mentors, students, sessions, reviews
 │   ├── routes/                     # api.php (/api/v1), channels.php
-│   └── tests/Feature/Auth/         # auth + health + broadcast test
+│   └── tests/Feature/              # auth, profiles, filters, booking & payments (SSLCommerz + Paddle)
 └── MentorChai-UI/                  # React 19 + Vite + TS frontend
     └── src/
         ├── app/                    # router.tsx, providers.tsx
@@ -136,6 +150,7 @@ MentorChai-V2/
         ├── features/
         │   ├── auth/               # api, zod schemas, LoginForm, RegisterForm
         │   ├── mentors/            # api, MentorCard, fallback data
+        │   ├── booking/            # booking form, gateway selector (SSLCommerz/Paddle), Paddle.js loader
         │   ├── sessions/           # api
         │   └── landing/            # Hero, Stats, Features, HowItWorks, Pricing…
         ├── hooks/  lib/            # api-client (axios), utils
@@ -185,7 +200,7 @@ php artisan key:generate
 php artisan migrate:fresh --seed
 php artisan serve             # http://localhost:8000  (health: /api/v1/health)
 php artisan reverb:start      # optional — real-time WebSockets on :8080
-php artisan test              # 12 tests
+php artisan test              # 46 tests
 ```
 
 > **SQLite quick start:** in `.env`, use `DB_CONNECTION=sqlite` (and
@@ -226,8 +241,13 @@ If the API is offline, the UI gracefully falls back to sample mentors.
 | | `FRONTEND_URL` | `http://localhost:5173` (CORS origin) |
 | | `BROADCAST_CONNECTION` | `reverb` |
 | | `REVERB_APP_ID/KEY/SECRET`, `REVERB_PORT` | generated by `reverb:install`, port `8080` |
+| | `SSLCZ_STORE_ID/PASSWORD`, `SSLCZ_TESTMODE` | SSLCommerz sandbox/live store credentials |
+| | `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT`, `PADDLE_CURRENCY` | Paddle sandbox keys (`_sdbx` API key, `test_` client token); webhook secret from the notification destination |
+| | `PADDLE_BDT_USD_RATE` | optional emergency fallback — normally the live Frankfurter rate is fetched & cached |
+| | `FILESYSTEM_DISK`, `AWS_*` | storage disk; point the S3-compatible disk at **Cloudflare R2** in production (photos target **Cloudinary**) |
 | `MentorChai-UI/.env` | `VITE_API_URL` | `http://localhost:8000/api/v1` |
 | | `VITE_REVERB_*` | optional, for Echo/Reverb client |
+| | `VITE_PADDLE_CLIENT_TOKEN`, `VITE_PADDLE_ENVIRONMENT` | public-safe Paddle.js token (`test_…` in sandbox) + environment |
 
 ## Real-time foundation
 
@@ -251,7 +271,7 @@ dashboard — both sides then update simultaneously without polling. Run
 | POST | `/auth/login` | public | Returns Bearer token |
 | POST | `/auth/logout` | Sanctum | Revokes current token |
 | GET | `/auth/me` | Sanctum | Current user + profile |
-| GET | `/mentors?search=&topic=&institution=&min_price=&max_price=&min_rating=&status=online\|offline&sort=price_asc\|price_desc\|rating_desc\|students_desc\|newest` | public | Filterable/sortable mentors (verified+complete only); each row includes `students_taught` (distinct students in completed sessions) |
+| GET | `/mentors?search=&topic=&institution=&min_price=&max_price=&min_rating=&status=online\|offline&sort=price_asc\|price_desc\|rating_desc\|students_desc\|newest` | public | Filterable/sortable mentors (verified+complete only); **online mentors always rank first**, chosen sort applies within each group; each row includes `students_taught` (distinct students in completed sessions) |
 | GET | `/mentors/meta` | public | Distinct topics + institutions from listed mentors' profiles, price bounds — feeds the filter dropdowns |
 | GET | `/mentors/{user}` | public* | Mentor showcase (education, achievements, hours) — \*404 unless verified+complete (owner preview allowed) |
 | GET | `/mentors/{user}/sessions` · `/reviews` | public* | Mentor's sessions / student reviews |
@@ -266,9 +286,35 @@ dashboard — both sides then update simultaneously without polling. Run
 | GET / DELETE | `/sessions/{session}` | Sanctum (owner) | Show / delete |
 | PATCH | `/sessions/{session}/status` | Sanctum (owner) | Update status + **broadcast** |
 | POST | `/sessions/{session}/reviews` | Sanctum (booked student) | Review a completed session (1–5 stars) |
+| POST | `/mentors/{user}/book` `{topic, duration_minutes, gateway}` | Sanctum (student) | Instant booking: creates a pending-payment session, returns SSLCommerz `payment_url` **or** Paddle `transaction_id` (+ converted cents) |
+| POST | `/payments/sslcommerz/{success,fail,cancel,ipn}` | gateway | Browser callbacks + IPN; server re-validates with the SSLCommerz validator before marking paid (idempotent) |
+| GET | `/payments/paddle/exchange-rate` | public | Cached live BDT→USD rate + date from Frankfurter (powers the booking form estimate) |
+| POST | `/payments/paddle/verify` | Sanctum (owner student) | Verify-on-return: server re-fetches the transaction from Paddle and marks the session paid only on exact match |
+| POST | `/payments/paddle/webhook` | signature-verified | `transaction.paid` webhook (HMAC) — same paid-marking path |
 
 Mentorship sessions are stored in `mentorship_sessions` (the framework reserves `sessions`
 for web sessions) — the `Session` model maps to it via `protected $table`.
+
+## Payments — SSLCommerz + Paddle
+
+The booking form lets the student pick a gateway; both complete the same pending-payment
+session, and the price is always recomputed server-side (mentor hourly rate × duration):
+
+- **SSLCommerz (BDT)** — redirect to the hosted gateway (bKash, Nagad, cards). Success/IPN
+  callbacks are never trusted directly: the server re-validates `val_id` with the SSLCommerz
+  validator API and checks amount/currency/`tran_id` before marking `paid` (idempotent).
+- **Paddle (USD, sandbox demonstration)** — the server creates a Paddle Transaction with a
+  dynamic non-catalog inline price (no dashboard catalog needed), converting the BDT total at
+  the **live Frankfurter rate** (`api.frankfurter.dev/v2/rate/bdt/usd`, cached 6h with
+  stale/env fallbacks; the rate and charged cents are stored on the session for audit). The
+  student pays in the Paddle.js overlay (sandbox test card `4242 4242 4242 4242`), then the
+  server verifies by re-fetching the transaction — plus a signature-verified
+  `transaction.paid` webhook for production-grade confirmation.
+- **Fallback message** — the booking page tells users: *"SSLCommerz not working? Choose
+  Paddle instead — both gateways complete the same booking. Paddle is included as a payment
+  gateway demonstration."*
+
+Abandoned pending payments are cancelled by `php artisan sessions:prune-pending-payments`.
 
 ## Mentor verification (manual, by design)
 
@@ -291,9 +337,10 @@ logged in; `is_online` = last seen within 3 minutes.
 ## Roadmap
 
 - [ ] Echo/Reverb client in the UI (live status on dashboards)
-- [ ] Booking flow: student books an open mentor slot from the mentor card
-- [ ] Payments (Stripe) per session
-- [ ] Video sessions (LiveKit / Jitsi) embedded in the session room
+- [x] Booking flow: student books an online mentor from the mentor card/profile
+- [x] Payments per session — SSLCommerz (BDT) + Paddle (USD sandbox demonstration)
+- [ ] Video sessions embedded in the session room (video calling dependency — name to be added)
+- [ ] Production storage: Cloudinary for photo uploads, Cloudflare R2 for file uploads
 - [ ] Mentor availability calendar + reminders
 - [ ] Admin moderation for mentor verification
 - [ ] Code-splitting & bundle budget (currently one ~740 kB chunk)
@@ -316,6 +363,11 @@ logged in; `is_online` = last seen within 3 minutes.
   the API is down, so the landing page never looks broken in a demo.
 - **Version surprises handled** — TypeScript 7 removed `baseUrl`, Lucide dropped brand
   icons; both fixed at build time (see git history / build output).
+- **Two gateways, one booking** — SSLCommerz charges BDT natively; Paddle has no BDT, so its
+  per-booking dynamic prices are converted server-side at the live Frankfurter rate
+  (cached, with stale/env fallbacks) and the charged cents + rate are stored on the session
+  for exact webhook/verify matching. Neither gateway's browser callback is ever trusted —
+  both confirm server-side, idempotently.
 
 ## Author
 
