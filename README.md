@@ -307,9 +307,16 @@ session, and the price is always recomputed server-side (mentor hourly rate × d
   dynamic non-catalog inline price (no dashboard catalog needed), converting the BDT total at
   the **live Frankfurter rate** (`api.frankfurter.dev/v2/rate/bdt/usd`, cached 6h with
   stale/env fallbacks; the rate and charged cents are stored on the session for audit). The
-  student pays in the Paddle.js overlay (sandbox test card `4242 4242 4242 4242`), then the
-  server verifies by re-fetching the transaction — plus a signature-verified
-  `transaction.paid` webhook for production-grade confirmation.
+  student pays in the Paddle.js overlay, then the server verifies by re-fetching the
+  transaction — plus a signature-verified `transaction.paid` webhook for
+  production-grade confirmation.
+
+  > **Paddle sandbox test card** — during the Paddle payment, use:
+  >
+  > - **Card number:** `4242 4242 4242 4242`
+  > - **Expiry date:** any date (`MM/YYYY`)
+  > - **CVV:** any 3 digits (e.g. `123`)
+
 - **Fallback message** — the booking page tells users: *"SSLCommerz not working? Choose
   Paddle instead — both gateways complete the same booking. Paddle is included as a payment
   gateway demonstration."*
