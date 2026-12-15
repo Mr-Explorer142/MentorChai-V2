@@ -84,7 +84,16 @@ class PaymentController extends Controller
 
         // markPaid() only runs on the pending→paid transition, so the
         // mentor is notified exactly once even if IPN + success both fire.
-        $session->mentor?->notify(new SessionPaidNotification($session));
+        // A broadcast outage must never fail the payment redirect (the
+        // database notification row is written before broadcast).
+        try {
+            $session->mentor?->notify(new SessionPaidNotification($session));
+        } catch (\Throwable $exception) {
+            Log::error('Failed to notify mentor of paid session.', [
+                'session_id' => $session->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     private function sessionFromCallback(Request $request): ?Session

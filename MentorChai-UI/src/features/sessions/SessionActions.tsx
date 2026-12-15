@@ -49,10 +49,11 @@ export function SessionActions({
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
     void queryClient.invalidateQueries({ queryKey: notificationsQueryKey })
+    void queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
   }
 
-  const { payingSessionId, pay } = usePaySession(invalidate)
-  const paying = payingSessionId === session.id
+  const { payingIds, pay } = usePaySession(invalidate)
+  const paying = payingIds.includes(session.id)
 
   const exchangeRateQuery = useQuery({
     queryKey: ["paddle-exchange-rate"],

@@ -13,7 +13,9 @@ use Illuminate\Queue\SerializesModels;
  * Broadcast when a mentorship session changes status, so mentor and
  * student dashboards update simultaneously via Laravel Reverb.
  *
- * Channels: private-session.{id} and private-mentor.{mentorId}
+ * Channels: private-session.{id}, private-mentor.{mentorId} and
+ * (when a student is booked) private-student.{studentId}, so both
+ * dashboards can update live without polling.
  */
 class SessionStatusUpdated implements ShouldBroadcast
 {
@@ -26,10 +28,16 @@ class SessionStatusUpdated implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return [
+        $channels = [
             new PrivateChannel('session.'.$this->session->id),
             new PrivateChannel('mentor.'.$this->session->mentor_id),
         ];
+
+        if ($this->session->student_id !== null) {
+            $channels[] = new PrivateChannel('student.'.$this->session->student_id);
+        }
+
+        return $channels;
     }
 
     public function broadcastAs(): string

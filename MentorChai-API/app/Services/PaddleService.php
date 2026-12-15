@@ -121,34 +121,45 @@ class PaddleService
 
     /**
      * A fetched (or webhook-delivered) transaction genuinely pays this
-     * session only if it is the transaction we created for it, is `paid`,
-     * in the expected currency, and for exactly the stored cents.
+     * session only if it is the transaction we created for it, is fully
+     * paid, in the expected currency, and for exactly the stored cents.
+     *
+     * Paddle moves a paid transaction through a brief `paid` interim
+     * status (<1s of processing) into `completed` — by the time a
+     * checkout returns and verification fetches it, the status is
+     * almost always `completed`. Both mean "fully paid" and are
+     * accepted; every other check stays exact.
      *
      * @param  array<string, mixed>  $transaction
      */
     public function transactionPaysSession(Session $session, array $transaction): bool
     {
-        if (($transaction['id'] ?? null) !== $session->paddle_transaction_id) {
-            return false;
-        }
-
-        if (($transaction['status'] ?? null) !== 'paid') {
-            return false;
-        }
-
-        if (($transaction['currency_code'] ?? null) !== $this->currency()) {
-            return false;
-        }
-
         $customData = $transaction['custom_data'] ?? null;
-        if (! is_array($customData) || (int) ($customData['session_id'] ?? 0) !== $session->id) {
-            return false;
-        }
-
         $totals = data_get($transaction, 'details.totals');
         $total = is_array($totals) ? ($totals['total'] ?? null) : null;
 
-        return is_numeric($total) && (int) $total === (int) $session->paddle_amount_cents;
+        $checks = [
+            'id_matches' => ($transaction['id'] ?? null) === $session->paddle_transaction_id,
+            'status_paid_or_completed' => in_array($transaction['status'] ?? null, ['paid', 'completed'], true),
+            'currency_matches' => ($transaction['currency_code'] ?? null) === $this->currency(),
+            'custom_session_matches' => is_array($customData) && (int) ($customData['session_id'] ?? 0) === $session->id,
+            'total_matches' => is_numeric($total) && (int) $total === (int) $session->paddle_amount_cents,
+        ];
+
+        if (in_array(false, $checks, true)) {
+            Log::warning('Paddle transaction does not pay this session.', [
+                'session_id' => $session->id,
+                'checks' => $checks,
+                'fetched_status' => $transaction['status'] ?? null,
+                'fetched_id' => $transaction['id'] ?? null,
+                'expected_cents' => $session->paddle_amount_cents,
+                'actual_total' => $total,
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 
     /**

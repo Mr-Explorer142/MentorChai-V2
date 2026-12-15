@@ -6,9 +6,11 @@ use App\Models\Achievement;
 use App\Models\MentorProfile;
 use App\Models\Session;
 use App\Models\User;
+use App\Notifications\SessionPaidNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -230,6 +232,29 @@ class PaddlePaymentTest extends TestCase
             ->assertJsonPath('data.payment_status', 'paid');
     }
 
+    public function test_verify_paid_notifies_mentor_exactly_once_even_with_webhook_replay(): void
+    {
+        Notification::fake();
+        $session = $this->pendingPaddleSession();
+        $this->fakePaddleFetch(['session' => $session]);
+
+        $this->actingAs($this->student)
+            ->postJson('/api/v1/payments/paddle/verify', [
+                'session_id' => $session->id,
+                'transaction_id' => self::TRANSACTION_ID,
+            ])
+            ->assertOk();
+        $this->actingAs($this->student)
+            ->postJson('/api/v1/payments/paddle/verify', [
+                'session_id' => $session->id,
+                'transaction_id' => self::TRANSACTION_ID,
+            ])
+            ->assertOk();
+        $this->signedWebhook($session, total: '480')->assertOk();
+
+        Notification::assertSentToTimes($this->mentor, SessionPaidNotification::class, 1);
+    }
+
     public function test_verify_rejects_amount_mismatch_and_other_students(): void
     {
         $session = $this->pendingPaddleSession();
@@ -266,6 +291,52 @@ class PaddlePaymentTest extends TestCase
         $this->assertNotNull($session->paid_at);
     }
 
+    public function test_verify_accepts_completed_transaction_status(): void
+    {
+        // Real Paddle transactions spend <1s in `paid` and settle as
+        // `completed`; by the time checkout returns and we fetch, the
+        // status is `completed` (observed in production logs).
+        Notification::fake();
+        $session = $this->pendingPaddleSession();
+        $this->fakePaddleFetch(['session' => $session, 'data' => ['status' => 'completed']]);
+
+        $this->actingAs($this->student)
+            ->postJson('/api/v1/payments/paddle/verify', [
+                'session_id' => $session->id,
+                'transaction_id' => self::TRANSACTION_ID,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.payment_status', 'paid');
+
+        Notification::assertSentToTimes($this->mentor, SessionPaidNotification::class, 1);
+    }
+
+    public function test_verify_rejects_unpaid_transaction_statuses(): void
+    {
+        $session = $this->pendingPaddleSession();
+        foreach (['ready', 'billed', 'past_due'] as $status) {
+            $this->fakePaddleFetch(['session' => $session, 'data' => ['status' => $status]]);
+
+            $this->actingAs($this->student)
+                ->postJson('/api/v1/payments/paddle/verify', [
+                    'session_id' => $session->id,
+                    'transaction_id' => self::TRANSACTION_ID,
+                ])
+                ->assertStatus(422);
+
+            $this->assertSame('pending', $session->refresh()->payment_status, "status {$status} must not mark paid");
+        }
+    }
+
+    public function test_transaction_completed_webhook_marks_paid(): void
+    {
+        $session = $this->pendingPaddleSession();
+
+        $this->signedWebhook($session, total: '480', eventType: 'transaction.completed', status: 'completed')->assertOk();
+
+        $this->assertSame('paid', $session->refresh()->payment_status);
+    }
+
     public function test_webhook_rejects_bad_signature_stale_timestamp_and_amount_mismatch(): void
     {
         $session = $this->pendingPaddleSession();
@@ -280,15 +351,15 @@ class PaddlePaymentTest extends TestCase
         $this->assertSame('pending', $session->refresh()->payment_status);
     }
 
-    private function signedWebhook(Session $session, string $total, string $secret = self::WEBHOOK_SECRET, ?int $timestamp = null): TestResponse
+    private function signedWebhook(Session $session, string $total, string $secret = self::WEBHOOK_SECRET, ?int $timestamp = null, string $eventType = 'transaction.paid', string $status = 'paid'): TestResponse
     {
         $timestamp ??= now()->timestamp;
 
         $body = json_encode([
-            'event_type' => 'transaction.paid',
+            'event_type' => $eventType,
             'data' => [
                 'id' => self::TRANSACTION_ID,
-                'status' => 'paid',
+                'status' => $status,
                 'currency_code' => 'USD',
                 'custom_data' => ['session_id' => $session->id],
                 'details' => ['totals' => ['total' => $total, 'subtotal' => $total]],

@@ -13,6 +13,10 @@ Broadcast::channel('mentor.{mentorId}', function ($user, $mentorId) {
     return (string) $user->id === (string) $mentorId;
 }, ['guards' => ['sanctum']]);
 
+Broadcast::channel('student.{studentId}', function ($user, $studentId) {
+    return (string) $user->id === (string) $studentId;
+}, ['guards' => ['sanctum']]);
+
 Broadcast::channel('session.{sessionId}', function ($user, $sessionId) {
     $session = Session::find($sessionId);
 

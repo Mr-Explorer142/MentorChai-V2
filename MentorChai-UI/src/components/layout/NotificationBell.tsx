@@ -14,7 +14,7 @@ import {
 } from "@/features/notifications/api"
 import { SessionActions } from "@/features/sessions/SessionActions"
 import { useMySessions } from "@/features/sessions/api"
-import { subscribeToSessionNotifications } from "@/lib/echo"
+import { subscribeToSessionEvents } from "@/lib/echo"
 import { playNotificationSound } from "@/lib/sound"
 import { cn, formatPrice } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
@@ -25,10 +25,10 @@ import type { AppNotification, MentorshipSession } from "@/types/api"
  * from the sessions query (its status/payment drive the action
  * buttons); fall back to the notification payload if not loaded yet.
  *
- * Progression guard: while the cached session still says
- * `pending_approval`, an accept/paid notification for it is newer
- * information — trust its payload so Pay Now / Join Session appear
- * even before the sessions query catches up.
+ * Progression guard: an accept notification newer than a cached
+ * `pending_approval` session, and any paid notification newer than a
+ * cached unpaid session, override the cache — so Pay Now / Join
+ * Session appear even before the sessions query catches up.
  */
 function sessionForNotification(
   notification: AppNotification,
@@ -41,14 +41,18 @@ function sessionForNotification(
   const live = sessions?.find((s) => s.id === sessionId)
   if (live) {
     const payload = notification.data
-    if (
+    // A paid notification is newer than any cached unpaid session:
+    // trust its payload so Pay Now disappears and Join Session shows
+    // for both users even before the sessions query catches up.
+    const paidOverride = payload.type === "session_paid" && payload.payment_status === "paid"
+    const acceptedOverride =
       live.status === "pending_approval" &&
-      (payload.type === "session_accepted" || payload.type === "session_paid") &&
-      payload.status
-    ) {
+      payload.type === "session_accepted" &&
+      Boolean(payload.status)
+    if (paidOverride || acceptedOverride) {
       return {
         ...live,
-        status: payload.status,
+        status: payload.status ?? live.status,
         payment_status: payload.payment_status ?? live.payment_status,
       }
     }
@@ -84,11 +88,16 @@ export function NotificationBell() {
     if (!user?.id || !token) {
       return undefined
     }
-    return subscribeToSessionNotifications(user.id, () => {
+    const refresh = () => {
       void queryClient.invalidateQueries({ queryKey: notificationsQueryKey })
       void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
+      void queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+    }
+    return subscribeToSessionEvents(user.id, user.role, {
+      onNotification: refresh,
+      onSessionStatus: refresh,
     })
-  }, [user?.id, token, queryClient])
+  }, [user?.id, user?.role, token, queryClient])
 
   // Play the ding once per genuinely new notification, however it
   // arrived (Echo push or the 30s polling fallback).

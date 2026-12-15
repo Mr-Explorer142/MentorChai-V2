@@ -19,15 +19,22 @@ function apiOrigin(): string {
   return apiUrl.replace(/\/api\/v1\/?$/, "")
 }
 
+interface SessionEventCallbacks {
+  onNotification: (data: SessionNotificationData) => void
+  onSessionStatus: () => void
+}
+
 /**
- * Subscribe to the current user's private notification channel.
- * Returns an unsubscribe function. Silently no-ops when Reverb is not
- * configured — the notifications query's polling fallback still keeps
- * the bell correct, just without instant delivery/sound.
+ * Subscribe to the current user's private notification channel plus
+ * their role channel (`mentor.{id}` / `student.{id}`) for
+ * `SessionStatusUpdated` broadcasts. Returns an unsubscribe function.
+ * Silently no-ops when Reverb is not configured — the queries'
+ * polling fallbacks still keep everything correct, just slower.
  */
-export function subscribeToSessionNotifications(
+export function subscribeToSessionEvents(
   userId: number,
-  onNotification: (data: SessionNotificationData) => void,
+  role: "mentor" | "student",
+  callbacks: SessionEventCallbacks,
 ): () => void {
   if (!isReverbConfigured()) {
     return () => undefined
@@ -80,11 +87,17 @@ export function subscribeToSessionNotifications(
     if (data.message) {
       toast.info(data.message)
     }
-    onNotification(data)
+    callbacks.onNotification(data)
+  })
+
+  const roleChannel = `${role}.${userId}`
+  echo.private(roleChannel).listen(".session.status.updated", () => {
+    callbacks.onSessionStatus()
   })
 
   return () => {
     echo.leave(channelName)
+    echo.leave(roleChannel)
     echo.disconnect()
   }
 }

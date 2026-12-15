@@ -60,8 +60,17 @@ export function useMySessions() {
     queryFn: fetchMySessions,
     enabled: Boolean(token),
     staleTime: 30_000,
-    // Keeps the dashboard + notification actions fresh on the other
-    // side when Reverb is unavailable (Echo invalidates instantly).
-    refetchInterval: 30_000,
+    // Fast polling while anything is awaiting an action or a payment
+    // confirmation; slow polling otherwise. (Echo invalidates
+    // instantly when Reverb is connected.)
+    refetchInterval: (query) => {
+      const sessions = query.state.data
+      const hasPendingWork = sessions?.some(
+        (s) =>
+          s.status === "pending_approval" ||
+          (s.status === "scheduled" && s.payment_status !== "paid"),
+      )
+      return hasPendingWork ? 5_000 : 30_000
+    },
   })
 }

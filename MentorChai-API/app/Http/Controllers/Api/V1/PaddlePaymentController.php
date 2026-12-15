@@ -58,6 +58,12 @@ class PaddlePaymentController extends Controller
             $transaction = $paddle->fetchTransaction($validated['transaction_id']);
 
             if ($transaction === null || ! $paddle->transactionPaysSession($session, $transaction)) {
+                Log::warning('Paddle verify-on-return did not confirm payment yet.', [
+                    'session_id' => $session->id,
+                    'transaction_id' => $validated['transaction_id'],
+                    'fetched_status' => $transaction['status'] ?? null,
+                    'fetched_id' => $transaction['id'] ?? null,
+                ]);
                 abort(422, 'Paddle payment could not be verified for this booking yet.');
             }
 
@@ -81,14 +87,18 @@ class PaddlePaymentController extends Controller
         $eventType = (string) ($payload['event_type'] ?? '');
         $data = $payload['data'] ?? null;
 
-        if ($eventType === 'transaction.paid' && is_array($data)) {
+        // `transaction.paid` fires while the transaction is briefly in
+        // the `paid` status; `transaction.completed` fires right after
+        // processing finishes. Accept both (markPaid is idempotent, so
+        // the mentor is still notified exactly once).
+        if (in_array($eventType, ['transaction.paid', 'transaction.completed'], true) && is_array($data)) {
             $session = $this->sessionFromTransaction($data);
 
             if ($session !== null && $session->payment_status !== 'paid'
                 && $paddle->transactionPaysSession($session, $data)) {
                 $this->markPaid($session);
             } elseif ($session !== null && $session->payment_status !== 'paid') {
-                Log::warning('Paddle transaction.paid webhook did not verify for its session.', [
+                Log::warning('Paddle payment webhook did not verify for its session.', [
                     'session_id' => $session->id,
                     'transaction_id' => $data['id'] ?? null,
                 ]);
@@ -130,6 +140,15 @@ class PaddlePaymentController extends Controller
 
         // Only reached on the pending→paid transition (verify + webhook
         // both guard on it), so the mentor is notified exactly once.
-        $session->mentor?->notify(new SessionPaidNotification($session));
+        // A broadcast outage must never fail the payment confirmation
+        // (the database notification row is written before broadcast).
+        try {
+            $session->mentor?->notify(new SessionPaidNotification($session));
+        } catch (\Throwable $exception) {
+            Log::error('Failed to notify mentor of paid session.', [
+                'session_id' => $session->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 }

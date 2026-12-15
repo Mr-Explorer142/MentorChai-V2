@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/table"
 import { fetchDashboardStats } from "@/features/profile/api"
 import { SessionActions } from "@/features/sessions/SessionActions"
-import { useMySessions } from "@/features/sessions/api"
+import { fetchSession, useMySessions } from "@/features/sessions/api"
 import { StatsCharts } from "@/features/sessions/StatsCharts"
 import { formatPrice, getInitials } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
@@ -111,22 +111,75 @@ export function DashboardPage() {
   const isMentor = user?.role === "mentor"
 
   // Landing from SSLCommerz: ?payment=success|failed|cancelled&session=…
+  // The gateway IPN may lag the browser return, so on "success" poll
+  // the session briefly until the server reports it paid, patching
+  // the cached list as soon as it flips (Pending → Paid, Join Session).
   useEffect(() => {
     const payment = searchParams.get("payment")
     if (!payment) {
-      return
+      return undefined
     }
-    if (payment === "success") {
-      toast.success("Payment successful — your session is ready to join!")
-    } else if (payment === "failed") {
-      toast.error("Payment failed. Please try booking again.")
-    } else if (payment === "cancelled") {
-      toast.error("Payment was cancelled.")
-    }
-    void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
-    void queryClient.invalidateQueries({ queryKey: ["notifications", "mine"] })
-    void queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+    const sessionId = searchParams.get("session")
     setSearchParams({}, { replace: true })
+
+    const refreshAll = () => {
+      void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
+      void queryClient.invalidateQueries({ queryKey: ["notifications", "mine"] })
+      void queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
+    }
+
+    if (payment === "failed") {
+      toast.error("Payment failed. Please try paying again from your session row.")
+      refreshAll()
+      return undefined
+    }
+    if (payment === "cancelled") {
+      toast.error("Payment was cancelled.")
+      refreshAll()
+      return undefined
+    }
+    if (payment !== "success") {
+      return undefined
+    }
+
+    let cancelled = false
+    void (async () => {
+      let paid = false
+      if (sessionId) {
+        for (let attempt = 0; attempt < 10 && !paid && !cancelled; attempt++) {
+          try {
+            const session = await fetchSession(sessionId)
+            if (session.payment_status === "paid") {
+              paid = true
+              queryClient.setQueryData(
+                ["sessions", "mine"],
+                (old: Awaited<ReturnType<typeof fetchSession>>[] | undefined) =>
+                  old?.map((s) => (s.id === session.id ? session : s)),
+              )
+              break
+            }
+          } catch {
+            // Gateway confirmation may lag; keep polling briefly.
+          }
+          if (!cancelled) {
+            await new Promise((resolve) => window.setTimeout(resolve, 2_000))
+          }
+        }
+      }
+      if (cancelled) {
+        return
+      }
+      if (paid) {
+        toast.success("Payment successful — your session is ready to join!")
+      } else {
+        toast.info("Payment received — confirming with the gateway, this page will update automatically.")
+      }
+      refreshAll()
+    })()
+
+    return () => {
+      cancelled = true
+    }
   }, [searchParams, queryClient, setSearchParams])
 
   if (!user) {
