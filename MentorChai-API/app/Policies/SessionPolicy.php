@@ -37,4 +37,16 @@ class SessionPolicy
     {
         return $user->id === $session->mentor_id;
     }
+
+    /** Only the mentor may accept/reject a pending-approval request. */
+    public function respond(User $user, Session $session): bool
+    {
+        return $user->id === $session->mentor_id;
+    }
+
+    /** Only the booked student may pay for an accepted session. */
+    public function pay(User $user, Session $session): bool
+    {
+        return $user->id === $session->student_id;
+    }
 }

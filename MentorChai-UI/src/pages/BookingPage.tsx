@@ -13,10 +13,10 @@ import { fetchPublicMentor } from "@/features/profile/api"
 import { formatPrice, getInitials } from "@/lib/utils"
 
 /**
- * Instant booking page — reached from the (online-only) Book buttons on
- * mentor cards/profiles. Students pay via SSLCommerz (redirect) or the
- * Paddle sandbox overlay; on success they land on the dashboard where
- * the paid session can be joined.
+ * Booking page — reached from the (online-only) Book buttons on mentor
+ * cards/profiles. Submitting sends the mentor a session request; after
+ * they accept, the student pays via Pay Now on the dashboard and both
+ * sides can then Join Now.
  */
 export function BookingPage() {
   const { id = "" } = useParams()

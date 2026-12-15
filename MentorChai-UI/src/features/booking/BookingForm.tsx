@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useQuery } from "@tanstack/react-query"
-import { CreditCard, Globe, Info, Landmark, Loader2 } from "lucide-react"
+import { Loader2, Send } from "lucide-react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -13,12 +13,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Separator } from "@/components/ui/separator"
 import { educationLevelLabel } from "@/features/profile/api"
 import { getApiErrorMessage } from "@/lib/api-client"
-import { cn, formatPrice, formatUsdAmount, getInitials } from "@/lib/utils"
+import { cn, formatPrice, getInitials } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 import type { User } from "@/types/api"
 
-import { fetchExchangeRate, initiateBooking, verifyPaddlePayment, type PaymentGateway } from "./api"
-import { openPaddleCheckout } from "./paddle"
+import { initiateBooking } from "./api"
 import { bookingSchema, DURATION_OPTIONS, type BookingFormValues } from "./schemas"
 
 function Chip({
@@ -45,26 +44,18 @@ function Chip({
 }
 
 /**
- * Instant booking form: topics come from the mentor's expertise list,
+ * Session request form: topics come from the mentor's expertise list,
  * durations run 30 min – 3 hours, and the total is hours × hourly rate.
- * The student picks SSLCommerz (BDT redirect) or Paddle (USD overlay,
- * converted at the live Frankfurter rate) as the payment gateway.
+ * Submitting creates a pending-approval request and notifies the
+ * mentor — payment happens later via Pay Now once they accept.
  */
 export function BookingForm({ mentor }: { mentor: User }) {
   const student = useAuthStore((state) => state.user)
+  const navigate = useNavigate()
   const profile = mentor.profile ?? mentor.mentor_profile
   const hourlyRate = profile?.hourly_rate ?? 0
   const topics = profile?.expertise ?? []
-  const [isPaying, setIsPaying] = useState(false)
-  const [gateway, setGateway] = useState<PaymentGateway>("sslcommerz")
-
-  const exchangeRateQuery = useQuery({
-    queryKey: ["paddle-exchange-rate"],
-    queryFn: fetchExchangeRate,
-    enabled: gateway === "paddle",
-    staleTime: 5 * 60 * 1000,
-    retry: false,
-  })
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
@@ -75,8 +66,6 @@ export function BookingForm({ mentor }: { mentor: User }) {
   const durationMinutes = form.watch("duration_minutes")
   const hours = durationMinutes / 60
   const total = hourlyRate * hours
-  const rateInfo = exchangeRateQuery.data
-  const estimatedUsd = rateInfo ? total * rateInfo.rate : null
 
   if (!student || student.role !== "student") {
     return (
@@ -105,39 +94,14 @@ export function BookingForm({ mentor }: { mentor: User }) {
   const studentProfile = student.student_profile
 
   async function onSubmit(values: BookingFormValues) {
-    setIsPaying(true)
+    setIsSubmitting(true)
     try {
-      const booking = await initiateBooking(mentor.id, values, gateway)
-
-      if (booking.gateway === "paddle") {
-        if (!booking.transactionId) {
-          throw new Error("Paddle did not return a checkout transaction. Please try again.")
-        }
-        toast.success("Booking created — opening secure Paddle checkout…")
-        await openPaddleCheckout(booking.transactionId, {
-          onCompleted: (completedTransactionId) => {
-            void (async () => {
-              try {
-                await verifyPaddlePayment(booking.session.id, completedTransactionId)
-                toast.success("Payment confirmed — your session is booked!")
-                window.location.assign(`/dashboard?payment=success&session=${booking.session.id}`)
-              } catch (error) {
-                setIsPaying(false)
-                toast.error(
-                  getApiErrorMessage(error, "Payment completed but could not be verified yet. Check your dashboard shortly."),
-                )
-              }
-            })()
-          },
-          onClose: () => setIsPaying(false),
-        })
-      } else if (booking.paymentUrl) {
-        toast.success("Booking created — redirecting to secure payment…")
-        window.location.assign(booking.paymentUrl)
-      }
+      await initiateBooking(mentor.id, values)
+      toast.success("Request sent! You'll be notified as soon as the mentor responds.")
+      navigate("/dashboard")
     } catch (error) {
-      setIsPaying(false)
-      toast.error(getApiErrorMessage(error, "Could not start payment. Please try again."))
+      setIsSubmitting(false)
+      toast.error(getApiErrorMessage(error, "Could not send your request. Please try again."))
     }
   }
 
@@ -177,7 +141,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Session details</CardTitle>
-            <CardDescription>Instant session — starts as soon as payment succeeds.</CardDescription>
+            <CardDescription>Your mentor reviews this request before you pay.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <FormField
@@ -242,106 +206,23 @@ export function BookingForm({ mentor }: { mentor: User }) {
                 </dd>
               </div>
               <div className="flex justify-between text-base font-semibold">
-                <dt>Total to pay</dt>
+                <dt>Total after acceptance</dt>
                 <dd className="text-primary">{formatPrice(total)}</dd>
               </div>
-              {gateway === "paddle" && (
-                <div className="flex justify-between">
-                  <dt className="text-muted-foreground">Paddle charge (approx.)</dt>
-                  <dd>
-                    {estimatedUsd !== null ? (
-                      <>
-                        {formatUsdAmount(estimatedUsd)}
-                        <span className="block text-right text-xs text-muted-foreground">
-                          rate {rateInfo?.rate.toFixed(6)}
-                          {rateInfo?.date ? ` · ${rateInfo.date}` : ""} · Frankfurter
-                        </span>
-                      </>
-                    ) : (
-                      "converted at checkout"
-                    )}
-                  </dd>
-                </div>
-              )}
             </dl>
-          </CardContent>
-        </Card>
-
-        {/* Payment gateway selection */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Payment method</CardTitle>
-            <CardDescription>Both gateways complete the same booking — pick whichever works for you.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment gateway">
-              <Button
-                type="button"
-                variant={gateway === "sslcommerz" ? "default" : "outline"}
-                className="h-auto flex-col items-start gap-1 py-3 text-left"
-                aria-checked={gateway === "sslcommerz"}
-                role="radio"
-                onClick={() => setGateway("sslcommerz")}
-              >
-                <span className="flex items-center gap-2 font-semibold">
-                  <Landmark className="size-4" aria-hidden /> SSLCommerz
-                </span>
-                <span className={cn("text-xs font-normal", gateway === "sslcommerz" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                  BDT · bKash, Nagad &amp; cards
-                </span>
-              </Button>
-              <Button
-                type="button"
-                variant={gateway === "paddle" ? "default" : "outline"}
-                className="h-auto flex-col items-start gap-1 py-3 text-left"
-                aria-checked={gateway === "paddle"}
-                role="radio"
-                onClick={() => setGateway("paddle")}
-              >
-                <span className="flex items-center gap-2 font-semibold">
-                  <Globe className="size-4" aria-hidden /> Paddle
-                </span>
-                <span className={cn("text-xs font-normal", gateway === "paddle" ? "text-primary-foreground/80" : "text-muted-foreground")}>
-                  USD · international cards (demo)
-                </span>
-              </Button>
-            </div>
-
-            <div className="flex gap-2 rounded-md border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm">
-              <Info className="mt-0.5 size-4 shrink-0 text-accent-foreground" aria-hidden />
-              <p>
-                <span className="font-medium">SSLCommerz not working?</span> If SSLCommerz isn&apos;t working for you,
-                choose <span className="font-medium">Paddle</span> instead — both gateways complete the same booking.
-                Paddle is included as a payment gateway demonstration and charges in USD at the live exchange rate.
-                {gateway === "paddle" && (
-                  <>
-                    {" "}
-                    Sandbox demo: use test card <span className="font-mono">4242 4242 4242 4242</span>.
-                  </>
-                )}
-              </p>
-            </div>
           </CardContent>
         </Card>
 
         <Button
           type="submit"
-          disabled={isPaying || topics.length === 0}
+          disabled={isSubmitting || topics.length === 0}
           className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
         >
-          {isPaying ? <Loader2 className="animate-spin" aria-hidden /> : <CreditCard aria-hidden />}
-          {isPaying
-            ? gateway === "paddle"
-              ? "Completing payment…"
-              : "Redirecting to payment…"
-            : gateway === "paddle"
-              ? `Pay with Paddle · ${estimatedUsd !== null ? formatUsdAmount(estimatedUsd) : formatPrice(total)}`
-              : `Pay Now · ${formatPrice(total)}`}
+          {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
+          {isSubmitting ? "Sending request…" : `Request session · ${formatPrice(total)}`}
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          {gateway === "paddle"
-            ? "You'll complete payment in the secure Paddle checkout overlay. Sandbox demo — no real charge."
-            : "You'll be redirected to SSLCommerz to complete payment securely."}
+          No payment yet — you&apos;ll pay from your dashboard once the mentor accepts your request.
         </p>
       </form>
     </Form>

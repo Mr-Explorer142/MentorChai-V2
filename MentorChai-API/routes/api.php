@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\DashboardStatsController;
 use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\MentorController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaddlePaymentController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
@@ -62,6 +63,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/sessions/{session}', [SessionController::class, 'show'])->name('sessions.show');
         Route::delete('/sessions/{session}', [SessionController::class, 'destroy'])->name('sessions.destroy');
         Route::patch('/sessions/{session}/status', [SessionController::class, 'updateStatus'])->name('sessions.status');
+        Route::post('/sessions/{session}/respond', [SessionController::class, 'respond'])->name('sessions.respond');
+        Route::post('/sessions/{session}/pay', [SessionController::class, 'pay'])->name('sessions.pay');
+
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+        Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
         Route::post('/sessions/{session}/reviews', [ReviewController::class, 'store'])->name('sessions.reviews.store');
 

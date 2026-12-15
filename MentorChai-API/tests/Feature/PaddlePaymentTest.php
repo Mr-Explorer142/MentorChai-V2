@@ -87,20 +87,33 @@ class PaddlePaymentTest extends TestCase
         ]);
     }
 
-    public function test_paddle_booking_converts_bdt_price_with_live_frankfurter_rate(): void
+    private function acceptedSession(int $duration = 90): Session
+    {
+        $session = Session::create([
+            'title' => 'Laravel',
+            'mentor_id' => $this->mentor->id,
+            'student_id' => $this->student->id,
+            'scheduled_at' => now(),
+            'duration_minutes' => $duration,
+            'status' => 'scheduled',
+            'price' => round(400 * ($duration / 60), 2),
+            'payment_status' => 'pending',
+        ]);
+
+        return $session;
+    }
+
+    public function test_paddle_pay_converts_bdt_price_with_live_frankfurter_rate(): void
     {
         $this->fakeFrankfurterOk();
         $this->fakePaddleCreate();
+        $session = $this->acceptedSession(90);
 
         $response = $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", [
-                'topic' => 'Laravel',
-                'duration_minutes' => 90,
-                'gateway' => 'paddle',
-            ]);
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'paddle']);
 
         // ৳600 × 0.008 = $4.80 → 480 cents
-        $response->assertCreated()
+        $response->assertOk()
             ->assertJsonPath('gateway', 'paddle')
             ->assertJsonPath('data.price', 600)
             ->assertJsonPath('data.payment_gateway', 'paddle')
@@ -155,13 +168,11 @@ class PaddlePaymentTest extends TestCase
         ]);
         $this->fakePaddleCreate();
 
+        $session = $this->acceptedSession(60);
+
         $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", [
-                'topic' => 'Laravel',
-                'duration_minutes' => 60,
-                'gateway' => 'paddle',
-            ])
-            ->assertCreated()
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'paddle'])
+            ->assertOk()
             ->assertJsonPath('paddle_amount_cents', 400); // ৳400 × 0.01 = $4.00
     }
 
@@ -172,31 +183,28 @@ class PaddlePaymentTest extends TestCase
             'api.frankfurter.dev/*' => Http::response(['message' => 'down'], 500),
         ]);
 
+        $session = $this->acceptedSession(60);
+
         $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", [
-                'topic' => 'Laravel',
-                'duration_minutes' => 60,
-                'gateway' => 'paddle',
-            ])
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'paddle'])
             ->assertStatus(503)
             ->assertJsonPath('message', 'Currency conversion is unavailable right now — please pay with SSLCommerz instead.');
 
-        $this->assertSame(0, Session::count());
+        $this->assertSame('pending', $session->refresh()->payment_status);
+        $this->assertNull($session->paddle_transaction_id);
     }
 
     public function test_paddle_booking_returns_503_when_not_configured(): void
     {
         config(['services.paddle.api_key' => null]);
 
+        $session = $this->acceptedSession(60);
+
         $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", [
-                'topic' => 'Laravel',
-                'duration_minutes' => 60,
-                'gateway' => 'paddle',
-            ])
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'paddle'])
             ->assertStatus(503);
 
-        $this->assertSame(0, Session::count());
+        $this->assertSame('pending', $session->refresh()->payment_status);
     }
 
     public function test_verify_on_return_marks_paid_once_and_is_idempotent(): void

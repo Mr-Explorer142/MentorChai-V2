@@ -18,10 +18,25 @@ class DashboardStatsController extends Controller
             ? $user->mentoringSessions()->where('status', 'completed')->where('payment_status', 'paid')
             : $user->bookedSessions()->where('status', 'completed')->where('payment_status', 'paid');
 
+        $money = round((float) $totalsQuery->sum('price'), 2);
+        $completedCount = $totalsQuery->count();
+
+        // Dashboard stat cards (all-time, role-scoped): pending = still
+        // awaiting either side (pending_approval or scheduled), cancelled
+        // = closed without a session (cancelled + rejected). Money cards
+        // reuse the completed+paid population above.
+        $baseQuery = $user->isMentor() ? $user->mentoringSessions() : $user->bookedSessions();
+        $pendingCount = (clone $baseQuery)->whereIn('status', ['pending_approval', 'scheduled'])->count();
+        $cancelledCount = (clone $baseQuery)->whereIn('status', ['cancelled', 'rejected'])->count();
+
         $totals = [
-            'money' => round((float) $totalsQuery->sum('price'), 2),
+            'money' => $money,
             'minutes' => (int) $totalsQuery->sum('duration_minutes'),
-            'completed_sessions' => $totalsQuery->count(),
+            'completed_sessions' => $completedCount,
+            'pending_sessions' => $pendingCount,
+            'cancelled_sessions' => $cancelledCount,
+            'highest_amount' => round((float) $totalsQuery->max('price'), 2),
+            'average_amount' => $completedCount > 0 ? round($money / $completedCount, 2) : 0,
         ];
 
         // Last 6 months, zero-filled, bucketed by scheduled month.

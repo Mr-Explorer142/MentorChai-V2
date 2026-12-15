@@ -104,7 +104,38 @@ export interface Mentor {
   institutions: string[]
 }
 
-export type SessionStatus = "scheduled" | "live" | "completed" | "cancelled"
+export type SessionStatus = "pending_approval" | "scheduled" | "live" | "completed" | "cancelled" | "rejected"
+
+export type NotificationType =
+  | "session_requested"
+  | "session_accepted"
+  | "session_rejected"
+  | "session_paid"
+  | string
+
+export interface SessionNotificationData {
+  type: NotificationType
+  message?: string
+  session_id?: number
+  session_title?: string
+  status?: SessionStatus
+  payment_status?: MentorshipSession["payment_status"]
+  price?: number
+  duration_minutes?: number
+  scheduled_at?: string | null
+  actor_id?: number | null
+  actor_name?: string | null
+  mentor_id?: number
+  student_id?: number | null
+}
+
+export interface AppNotification {
+  id: string
+  type: NotificationType
+  data: SessionNotificationData
+  read_at: string | null
+  created_at: string | null
+}
 
 export interface Review {
   id: number
@@ -130,7 +161,7 @@ export interface MentorshipSession {
   status: SessionStatus
   price: number
   payment_status?: "pending" | "paid" | "failed" | "cancelled"
-  payment_gateway?: "sslcommerz" | "paddle"
+  payment_gateway?: "sslcommerz" | "paddle" | null
   paid_at?: string | null
   review?: Review | null
 }
@@ -150,5 +181,13 @@ export interface PaginatedResponse<T> {
 export interface DashboardStats {
   role: UserRole
   series: { month: string; label: string; money: number; minutes: number; sessions: number }[]
-  totals: { money: number; minutes: number; completed_sessions: number }
+  totals: {
+    money: number
+    minutes: number
+    completed_sessions: number
+    pending_sessions?: number
+    cancelled_sessions?: number
+    highest_amount?: number
+    average_amount?: number
+  }
 }

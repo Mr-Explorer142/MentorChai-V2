@@ -6,6 +6,7 @@ use App\Events\SessionStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\SessionResource;
 use App\Models\Session;
+use App\Notifications\SessionPaidNotification;
 use App\Services\ExchangeRateService;
 use App\Services\PaddleService;
 use Illuminate\Http\JsonResponse;
@@ -126,5 +127,9 @@ class PaddlePaymentController extends Controller
 
         $session->load(['mentor.mentorProfile', 'student.studentProfile']);
         event(new SessionStatusUpdated($session));
+
+        // Only reached on the pending→paid transition (verify + webhook
+        // both guard on it), so the mentor is notified exactly once.
+        $session->mentor?->notify(new SessionPaidNotification($session));
     }
 }

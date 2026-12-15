@@ -7,9 +7,7 @@ use App\Http\Requests\Session\BookSessionRequest;
 use App\Http\Resources\SessionResource;
 use App\Models\Session;
 use App\Models\User;
-use App\Services\ExchangeRateService;
-use App\Services\PaddleService;
-use App\Services\SslCommerzService;
+use App\Notifications\SessionRequestedNotification;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 
@@ -18,13 +16,13 @@ class BookingController extends Controller
     use AuthorizesRequests;
 
     /**
-     * Instant booking: a student picks a topic + duration, we create a
-     * pending-payment session, then hand off to the chosen gateway —
-     * SSLCommerz (BDT redirect) or Paddle (USD overlay transaction,
-     * converted at the live Frankfurter rate). Price is always computed
-     * server-side from the mentor's hourly rate.
+     * A student requests a session: we create a `pending_approval`
+     * session (price always computed server-side from the mentor's
+     * hourly rate) and notify the mentor. No payment happens here —
+     * the student pays only after the mentor accepts (see
+     * SessionController::pay).
      */
-    public function __invoke(BookSessionRequest $request, User $user, SslCommerzService $sslcommerz, PaddleService $paddle, ExchangeRateService $rates): JsonResponse
+    public function __invoke(BookSessionRequest $request, User $user): JsonResponse
     {
         abort_unless($user->isMentor(), 404);
         $this->authorize('book', [Session::class, $user]);
@@ -39,16 +37,8 @@ class BookingController extends Controller
         );
         abort_unless($user->is_online, 422, 'This mentor is currently offline.');
 
-        $gateway = $request->validated('gateway') ?? 'sslcommerz';
         $durationMinutes = (int) $request->validated('duration_minutes');
         $price = round((float) $profile->hourly_rate * ($durationMinutes / 60), 2);
-
-        $rateInfo = null;
-        if ($gateway === 'paddle') {
-            abort_unless($paddle->isConfigured(), 503, 'Paddle payments are not configured.');
-            $rateInfo = $rates->bdtToUsdRate();
-            abort_if($rateInfo === null, 503, 'Currency conversion is unavailable right now — please pay with SSLCommerz instead.');
-        }
 
         $session = Session::create([
             'title' => $request->validated('topic'),
@@ -56,35 +46,16 @@ class BookingController extends Controller
             'student_id' => $request->user()->id,
             'scheduled_at' => now(),
             'duration_minutes' => $durationMinutes,
-            'status' => 'scheduled',
+            'status' => 'pending_approval',
             'price' => $price,
             'payment_status' => 'pending',
-            'payment_gateway' => $gateway,
+            'payment_gateway' => $request->validated('gateway'),
         ]);
 
         $session->load(['mentor.mentorProfile', 'student.studentProfile']);
 
-        if ($gateway === 'paddle') {
-            $result = $paddle->createTransaction($session, $request->user(), $rateInfo);
-            $session->refresh();
+        $user->notify(new SessionRequestedNotification($session));
 
-            return response()->json([
-                'data' => new SessionResource($session),
-                'gateway' => 'paddle',
-                'transaction_id' => $result['transaction_id'],
-                'paddle_amount_cents' => $result['amount_cents'],
-                'exchange_rate' => (float) $session->exchange_rate,
-                'exchange_rate_date' => $session->exchange_rate_date?->toDateString(),
-            ], 201);
-        }
-
-        $result = $sslcommerz->initiate($session, $request->user());
-
-        return response()->json([
-            'data' => new SessionResource($session),
-            'gateway' => 'sslcommerz',
-            'payment_url' => $result['payment_url'],
-            'tran_id' => $result['tran_id'],
-        ], 201);
+        return (new SessionResource($session))->response()->setStatusCode(201);
     }
 }

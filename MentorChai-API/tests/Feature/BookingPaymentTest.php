@@ -51,10 +51,8 @@ class BookingPaymentTest extends TestCase
         ]);
     }
 
-    public function test_student_can_book_and_get_payment_url_with_server_side_price(): void
+    public function test_student_booking_creates_pending_approval_request_with_server_side_price(): void
     {
-        $this->fakeGatewayInitiate();
-
         $response = $this->actingAs($this->student)
             ->postJson("/api/v1/mentors/{$this->mentor->id}/book", ['topic' => 'Laravel', 'duration_minutes' => 90]);
 
@@ -62,10 +60,26 @@ class BookingPaymentTest extends TestCase
             ->assertJsonPath('data.title', 'Laravel')
             ->assertJsonPath('data.price', 600)
             ->assertJsonPath('data.duration_minutes', 90)
+            ->assertJsonPath('data.status', 'pending_approval')
             ->assertJsonPath('data.payment_status', 'pending')
+            ->assertJsonMissingPath('payment_url');
+
+        $this->assertDatabaseHas('mentorship_sessions', ['mentor_id' => $this->mentor->id, 'student_id' => $this->student->id, 'price' => 600, 'status' => 'pending_approval']);
+        $this->assertSame(1, $this->mentor->fresh()->notifications()->count());
+    }
+
+    public function test_student_can_pay_after_mentor_accepts_and_get_payment_url(): void
+    {
+        $this->fakeGatewayInitiate();
+        $session = $this->acceptedSession();
+
+        $this->actingAs($this->student)
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'sslcommerz'])
+            ->assertOk()
+            ->assertJsonPath('gateway', 'sslcommerz')
             ->assertJsonPath('payment_url', 'https://sandbox.sslcommerz.com/pay/abc');
 
-        $this->assertDatabaseHas('mentorship_sessions', ['mentor_id' => $this->mentor->id, 'student_id' => $this->student->id, 'price' => 600]);
+        $this->assertNotNull($session->refresh()->tran_id);
     }
 
     public function test_booking_rejects_topic_outside_expertise_and_bad_duration(): void
@@ -163,9 +177,10 @@ class BookingPaymentTest extends TestCase
     public function test_unreachable_gateway_returns_friendly_503(): void
     {
         Http::fake(fn () => throw new ConnectionException('cURL error 28: timeout'));
+        $session = $this->acceptedSession();
 
         $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", ['topic' => 'Laravel', 'duration_minutes' => 30])
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'sslcommerz'])
             ->assertStatus(503)
             ->assertJsonPath('message', 'Payment gateway is unreachable right now. Please check your connection and try again.');
     }
@@ -175,11 +190,26 @@ class BookingPaymentTest extends TestCase
         Http::fake([
             'sandbox.sslcommerz.com/gwprocess/*' => Http::response(['status' => 'FAILED', 'failed_reason' => 'Invalid store id'], 200),
         ]);
+        $session = $this->acceptedSession();
 
         $this->actingAs($this->student)
-            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", ['topic' => 'Laravel', 'duration_minutes' => 30])
+            ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'sslcommerz'])
             ->assertStatus(502)
             ->assertJsonPath('message', 'Payment gateway rejected the request. (Invalid store id)');
+    }
+
+    private function acceptedSession(): Session
+    {
+        return Session::create([
+            'title' => 'Laravel',
+            'mentor_id' => $this->mentor->id,
+            'student_id' => $this->student->id,
+            'scheduled_at' => now(),
+            'duration_minutes' => 30,
+            'status' => 'scheduled',
+            'price' => 200,
+            'payment_status' => 'pending',
+        ]);
     }
 
     public function test_prune_command_cancels_abandoned_pending_sessions(): void

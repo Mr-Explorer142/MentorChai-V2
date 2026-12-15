@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Achievement;
 use App\Models\MentorProfile;
-use App\Models\Review;
-use App\Models\Session;
 use App\Models\StudentProfile;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -203,64 +201,10 @@ class DatabaseSeeder extends Seeder
             $students[] = $student;
         }
 
-        $titles = [
-            'HSC Higher Math: Trigonometry', 'React Hooks Deep-Dive', 'IELTS Speaking Practice',
-            'Physics: Circular Motion Basics', 'Laravel API from Zero', 'Admission Math Shortcuts',
-            'Spoken English Fluency', 'First Steps in Machine Learning',
-        ];
-
-        foreach ($mentors as $i => $mentor) {
-            $hourlyRate = (float) $mentor->mentorProfile->hourly_rate;
-
-            $completed = Session::create([
-                'title' => $titles[$i % count($titles)],
-                'mentor_id' => $mentor->id,
-                'student_id' => $students[$i % count($students)]->id,
-                'scheduled_at' => now()->subDays(2),
-                'duration_minutes' => 30,
-                'status' => 'completed',
-                'price' => round($hourlyRate * 0.5),
-            ]);
-
-            // A few older completed sessions so dashboard charts have history.
-            Session::create([
-                'title' => $titles[($i + 2) % count($titles)],
-                'mentor_id' => $mentor->id,
-                'student_id' => $students[($i + 2) % count($students)]->id,
-                'scheduled_at' => now()->subMonths(2)->subDays($i),
-                'duration_minutes' => 45,
-                'status' => 'completed',
-                'price' => round($hourlyRate * 0.75),
-            ]);
-
-            Session::create([
-                'title' => $titles[($i + 3) % count($titles)],
-                'mentor_id' => $mentor->id,
-                'student_id' => $students[($i + 1) % count($students)]->id,
-                'scheduled_at' => now()->addDays(1 + ($i % 4)),
-                'duration_minutes' => 30,
-                'status' => 'scheduled',
-                'price' => round($hourlyRate * 0.5),
-            ]);
-
-            Review::create([
-                'session_id' => $completed->id,
-                'mentor_id' => $mentor->id,
-                'student_id' => $completed->student_id,
-                'rating' => 5,
-                'comment' => 'Clear, practical and super affordable. Got unstuck in one short session!',
-            ]);
-        }
-
-        Session::create([
-            'title' => 'Live: HSC Math Problem Solving',
-            'mentor_id' => $demoMentor->id,
-            'student_id' => $demoStudent->id,
-            'scheduled_at' => now(),
-            'duration_minutes' => 45,
-            'status' => 'live',
-            'price' => 375,
-        ]);
+        // No sessions are seeded on purpose: a session may only exist
+        // through the real request -> mentor accept -> successful
+        // payment flow, so completed/live rows without payment are
+        // impossible by construction.
 
         // Recompute cached completion now that achievements exist.
         MentorProfile::query()->each(fn (MentorProfile $p) => $p->recomputeCompletion());

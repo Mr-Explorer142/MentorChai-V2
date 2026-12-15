@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { LogoMark } from "@/components/common/LogoMark"
+import { NotificationBell } from "@/components/layout/NotificationBell"
 import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -106,6 +107,7 @@ export function Navbar() {
 
           {user ? (
             <>
+              <NotificationBell />
               <Button
                 asChild
                 variant="ghost"

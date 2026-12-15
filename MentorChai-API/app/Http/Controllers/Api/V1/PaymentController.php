@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Events\SessionStatusUpdated;
 use App\Http\Controllers\Controller;
 use App\Models\Session;
+use App\Notifications\SessionPaidNotification;
 use App\Services\SslCommerzService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,10 @@ class PaymentController extends Controller
 
         $session->load(['mentor.mentorProfile', 'student.studentProfile']);
         event(new SessionStatusUpdated($session));
+
+        // markPaid() only runs on the pending→paid transition, so the
+        // mentor is notified exactly once even if IPN + success both fire.
+        $session->mentor?->notify(new SessionPaidNotification($session));
     }
 
     private function sessionFromCallback(Request $request): ?Session

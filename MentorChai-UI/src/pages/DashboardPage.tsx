@@ -1,34 +1,114 @@
-import { useQueryClient } from "@tanstack/react-query"
-import { CalendarClock, GraduationCap, Star, Video } from "lucide-react"
-import { useEffect, useState } from "react"
-import { Link, useNavigate, useSearchParams } from "react-router-dom"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  BadgeCheck,
+  Ban,
+  CalendarClock,
+  CheckCircle2,
+  Clock3,
+  GraduationCap,
+  Sigma,
+  Star,
+  TrendingUp,
+  Wallet,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react"
+import { useEffect } from "react"
+import { Link, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getApiErrorMessage } from "@/lib/api-client"
-import { updateSessionStatus, useMySessions } from "@/features/sessions/api"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { fetchDashboardStats } from "@/features/profile/api"
+import { SessionActions } from "@/features/sessions/SessionActions"
+import { useMySessions } from "@/features/sessions/api"
 import { StatsCharts } from "@/features/sessions/StatsCharts"
-import { formatPrice } from "@/lib/utils"
+import { formatPrice, getInitials } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 import type { SessionStatus } from "@/types/api"
 
 const statusStyles: Record<SessionStatus, string> = {
+  pending_approval: "bg-accent/15 text-amber-700 ring-1 ring-accent/25 dark:text-accent",
   scheduled: "bg-secondary text-secondary-foreground",
   live: "bg-accent text-accent-foreground",
   completed: "bg-primary text-primary-foreground",
   cancelled: "bg-destructive text-destructive-foreground",
+  rejected: "bg-destructive/15 text-destructive",
+}
+
+const statusLabels: Record<SessionStatus, string> = {
+  pending_approval: "awaiting mentor",
+  scheduled: "scheduled",
+  live: "live",
+  completed: "completed",
+  cancelled: "cancelled",
+  rejected: "rejected",
+}
+
+function PaymentBadge({ status }: { status?: string }) {
+  const base = "h-6 gap-1 text-[11px] font-semibold whitespace-nowrap"
+  switch (status) {
+    case "paid":
+      return (
+        <Badge variant="outline" className={`${base} border-primary/40 text-primary`}>
+          <BadgeCheck className="size-3.5" aria-hidden /> Paid
+        </Badge>
+      )
+    case "pending":
+      return (
+        <Badge variant="outline" className={`${base} border-accent/50 text-amber-700 dark:text-accent`}>
+          <Clock3 className="size-3.5" aria-hidden /> Pending
+        </Badge>
+      )
+    case "failed":
+      return (
+        <Badge variant="outline" className={`${base} border-destructive/40 text-destructive`}>
+          <XCircle className="size-3.5" aria-hidden /> Failed
+        </Badge>
+      )
+    case "cancelled":
+      return (
+        <Badge variant="outline" className={`${base} text-muted-foreground`}>
+          <Ban className="size-3.5" aria-hidden /> Cancelled
+        </Badge>
+      )
+    default:
+      return <span className="text-muted-foreground">—</span>
+  }
+}
+
+interface StatCard {
+  label: string
+  value: string
+  icon: LucideIcon
+  /** Soft tinted chip classes (teal/amber/destructive tokens). */
+  chipClassName: string
 }
 
 export function DashboardPage() {
   const user = useAuthStore((state) => state.user)
   const { data: sessions, isLoading } = useMySessions()
-  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [joiningId, setJoiningId] = useState<number | null>(null)
+
+  const statsQuery = useQuery({
+    queryKey: ["dashboard-stats"],
+    queryFn: fetchDashboardStats,
+    enabled: Boolean(user),
+  })
+  const totals = statsQuery.data?.totals
+  const isMentor = user?.role === "mentor"
 
   // Landing from SSLCommerz: ?payment=success|failed|cancelled&session=…
   useEffect(() => {
@@ -44,47 +124,76 @@ export function DashboardPage() {
       toast.error("Payment was cancelled.")
     }
     void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
+    void queryClient.invalidateQueries({ queryKey: ["notifications", "mine"] })
+    void queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] })
     setSearchParams({}, { replace: true })
   }, [searchParams, queryClient, setSearchParams])
-
-  async function handleJoin(sessionId: number) {
-    setJoiningId(sessionId)
-    try {
-      await updateSessionStatus(sessionId, "live")
-      void queryClient.invalidateQueries({ queryKey: ["sessions", "mine"] })
-      navigate(`/sessions/${sessionId}/video`)
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Could not join the session. Please try again."))
-      setJoiningId(null)
-    }
-  }
 
   if (!user) {
     return null
   }
 
-  const upcoming = sessions?.filter((s) => s.status === "scheduled" || s.status === "live").length ?? 0
-  const completed = sessions?.filter((s) => s.status === "completed").length ?? 0
+  const moneyNoun = isMentor ? "Earned" : "Spent"
+  const statCards: StatCard[] = [
+    {
+      label: "Completed",
+      value: String(totals?.completed_sessions ?? 0),
+      icon: CheckCircle2,
+      chipClassName: "bg-secondary text-primary",
+    },
+    {
+      label: "Pending",
+      value: String(totals?.pending_sessions ?? 0),
+      icon: Clock3,
+      chipClassName: "bg-accent/15 text-amber-700 ring-1 ring-accent/25 dark:text-accent",
+    },
+    {
+      label: "Cancelled",
+      value: String(totals?.cancelled_sessions ?? 0),
+      icon: XCircle,
+      chipClassName: "bg-destructive/10 text-destructive",
+    },
+    {
+      label: `Total ${moneyNoun}`,
+      value: formatPrice(totals?.money ?? 0),
+      icon: Wallet,
+      chipClassName: "bg-secondary text-primary",
+    },
+    {
+      label: `Highest ${moneyNoun}`,
+      value: formatPrice(totals?.highest_amount ?? 0),
+      icon: TrendingUp,
+      chipClassName: "bg-accent/15 text-amber-700 ring-1 ring-accent/25 dark:text-accent",
+    },
+    {
+      label: `Average ${moneyNoun}`,
+      value: formatPrice(totals?.average_amount ?? 0),
+      icon: Sigma,
+      chipClassName: "bg-secondary text-primary",
+    },
+  ]
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="flex items-center gap-2 text-sm font-medium text-primary">
-            <GraduationCap className="size-4" aria-hidden /> {user.role === "mentor" ? "Mentor dashboard" : "Student dashboard"}
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Ahlan, {user.name.split(" ")[0]}!</h1>
+          <h1 className="flex flex-wrap items-center gap-2.5 text-3xl font-bold tracking-tight">
+            Ahlan, {user.name.split(" ")[0]}!
+            <Badge variant="secondary" className="gap-1 px-2.5 py-1 text-xs font-semibold capitalize">
+              <GraduationCap className="size-3.5 text-primary" aria-hidden />
+              {user.role}
+              {isMentor && <Star className="size-3.5 fill-accent text-accent" aria-hidden />}
+            </Badge>
+          </h1>
           <p className="mt-2 text-muted-foreground">
-            {user.role === "mentor"
+            {isMentor
               ? "Here are your teaching sessions. Status changes sync to students in real time."
               : "Your upcoming and past live sessions with mentors."}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline">
-            <Link to={user.role === "mentor" ? `/mentors/${user.id}` : `/students/${user.id}`}>
-              View public profile
-            </Link>
+            <Link to={isMentor ? `/mentors/${user.id}` : `/students/${user.id}`}>View public profile</Link>
           </Button>
           <Button asChild variant="outline">
             <Link to="/profile">Edit profile</Link>
@@ -92,110 +201,129 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Upcoming sessions</CardDescription>
-            <CardTitle className="text-3xl text-primary">{isLoading ? "…" : upcoming}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Completed sessions</CardDescription>
-            <CardTitle className="text-3xl text-primary">{isLoading ? "…" : completed}</CardTitle>
-          </CardHeader>
-        </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Account role</CardDescription>
-            <CardTitle className="flex items-center gap-2 text-3xl text-primary capitalize">
-              {user.role}
-              {user.role === "mentor" && <Star className="size-6 fill-accent text-accent" aria-hidden />}
-            </CardTitle>
-          </CardHeader>
-        </Card>
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+        {statCards.map((card) => {
+          const Icon = card.icon
+          return (
+            <Card key={card.label} className="border-border/70 shadow-none">
+              <CardContent className="flex items-center gap-3 p-4 sm:p-5">
+                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${card.chipClassName}`}>
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    {card.label}
+                  </span>
+                  <span className="block truncate text-xl font-bold text-foreground sm:text-2xl">
+                    {statsQuery.isLoading ? "…" : card.value}
+                  </span>
+                </span>
+              </CardContent>
+            </Card>
+          )
+        })}
       </div>
 
-      <Card className="mt-8">
+      <Card className="mt-6 border-border/70 shadow-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CalendarClock className="size-5 text-primary" aria-hidden /> Your sessions
           </CardTitle>
-          <CardDescription>
-            Sessions update live for both mentor and student via Laravel Reverb broadcasting.
-          </CardDescription>
+          <CardDescription>Sessions update live for both mentor and student via Laravel Reverb broadcasting.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-2 sm:px-4">
           {isLoading ? (
-            <div className="space-y-3" aria-label="Loading sessions">
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
-              <Skeleton className="h-16 w-full" />
+            <div className="space-y-3 px-2" aria-label="Loading sessions">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
             </div>
           ) : !sessions || sessions.length === 0 ? (
             <div className="py-10 text-center">
               <p className="font-medium">No sessions yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {user.role === "mentor"
-                  ? "Create a session from the API, or wait for students to book you."
+                {isMentor
+                  ? "Wait for students to request a session with you."
                   : "Book a short session with a mentor to get started."}
               </p>
-              {user.role === "student" && (
+              {!isMentor && (
                 <Button asChild className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90">
                   <Link to="/mentors">Browse mentors</Link>
                 </Button>
               )}
             </div>
           ) : (
-            <ul className="divide-y divide-border">
-              {sessions.map((session) => (
-                <li key={session.id} className="flex flex-wrap items-center gap-3 py-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{session.title}</p>
-                    {user.role === "mentor" && session.student && (
-                      <p className="text-sm">
-                        with{" "}
-                        <Link to={`/students/${session.student.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                          {session.student.name}
-                        </Link>
-                      </p>
-                    )}
-                    {user.role === "student" && session.mentor && (
-                      <p className="text-sm">
-                        with{" "}
-                        <Link to={`/mentors/${session.mentor.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                          {session.mentor.name}
-                        </Link>
-                      </p>
-                    )}
-                    <p className="text-sm text-muted-foreground">
-                      {new Date(session.scheduled_at).toLocaleString(undefined, {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}{" "}
-                      · {session.duration_minutes} min · {formatPrice(session.price)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {session.payment_status && session.payment_status !== "paid" && (
-                      <Badge variant="outline">payment {session.payment_status}</Badge>
-                    )}
-                    <Badge className={statusStyles[session.status]}>{session.status}</Badge>
-                    {session.payment_status === "paid" &&
-                      (session.status === "scheduled" || session.status === "live") && (
-                        <Button
-                          size="sm"
-                          className="bg-accent text-accent-foreground hover:bg-accent/90"
-                          disabled={joiningId === session.id}
-                          onClick={() => void handleJoin(session.id)}
-                        >
-                          <Video aria-hidden /> {joiningId === session.id ? "Joining…" : "Join Now"}
-                        </Button>
-                      )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <Table className="min-w-[820px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Session</TableHead>
+                  <TableHead>With</TableHead>
+                  <TableHead>When</TableHead>
+                  <TableHead className="text-right">Duration</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sessions.map((session) => {
+                  const other = isMentor ? session.student : session.mentor
+                  const otherProfile = isMentor
+                    ? other?.student_profile
+                    : (other?.mentor_profile ?? other?.profile)
+                  const when = new Date(session.scheduled_at)
+                  return (
+                    <TableRow key={session.id}>
+                      <TableCell className="max-w-44">
+                        <p className="truncate font-medium">{session.title}</p>
+                      </TableCell>
+                      <TableCell>
+                        {other ? (
+                          <span className="flex items-center gap-2">
+                            <Avatar className="size-7 shrink-0">
+                              {otherProfile?.avatar_url && <AvatarImage src={otherProfile.avatar_url} alt={other.name} />}
+                              <AvatarFallback className="bg-secondary text-[11px] font-semibold text-primary">
+                                {getInitials(other.name)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <Link
+                              to={isMentor ? `/students/${other.id}` : `/mentors/${other.id}`}
+                              className="max-w-36 truncate font-medium text-primary underline-offset-4 hover:underline"
+                            >
+                              {other.name}
+                            </Link>
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap text-muted-foreground">
+                        <span className="block text-foreground">
+                          {when.toLocaleDateString(undefined, { dateStyle: "medium" })}
+                        </span>
+                        <span className="text-xs">
+                          {when.toLocaleTimeString(undefined, { timeStyle: "short" })}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right whitespace-nowrap">{session.duration_minutes} min</TableCell>
+                      <TableCell className="text-right font-medium whitespace-nowrap">{formatPrice(session.price)}</TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <Badge className={`${statusStyles[session.status]} h-6 text-[11px] font-semibold whitespace-nowrap`}>
+                          {statusLabels[session.status]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <PaymentBadge status={session.payment_status} />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <SessionActions session={session} className="justify-end" />
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
           )}
         </CardContent>
       </Card>

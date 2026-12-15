@@ -4,10 +4,17 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Events\SessionStatusUpdated;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Session\PaySessionRequest;
+use App\Http\Requests\Session\RespondSessionRequest;
 use App\Http\Requests\Session\StoreSessionRequest;
 use App\Http\Requests\Session\UpdateSessionStatusRequest;
 use App\Http\Resources\SessionResource;
 use App\Models\Session;
+use App\Notifications\SessionAcceptedNotification;
+use App\Notifications\SessionRejectedNotification;
+use App\Services\ExchangeRateService;
+use App\Services\PaddleService;
+use App\Services\SslCommerzService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +77,88 @@ class SessionController extends Controller
         event(new SessionStatusUpdated($session));
 
         return response()->json(['data' => new SessionResource($session)]);
+    }
+
+    /**
+     * Mentor accepts or rejects a `pending_approval` request. The student
+     * is notified either way; on accept the session becomes `scheduled`
+     * (still unpaid) so its Pay Now button appears.
+     */
+    public function respond(RespondSessionRequest $request, Session $session): JsonResponse
+    {
+        $this->authorize('respond', $session);
+
+        abort_unless(
+            $session->status === 'pending_approval',
+            409,
+            'This session request has already been responded to.'
+        );
+
+        $accepted = $request->validated('action') === 'accept';
+        $session->update(['status' => $accepted ? 'scheduled' : 'rejected']);
+        $session->load(['mentor.mentorProfile', 'student.studentProfile', 'review']);
+
+        event(new SessionStatusUpdated($session));
+
+        if ($session->student !== null) {
+            $session->student->notify(new ($accepted ? SessionAcceptedNotification::class : SessionRejectedNotification::class)($session));
+        }
+
+        return response()->json(['data' => new SessionResource($session)]);
+    }
+
+    /**
+     * Student pays for an accepted (`scheduled`, unpaid) session. This is
+     * where the gateway hand-off moved from booking: SSLCommerz redirect
+     * or a fresh Paddle transaction (rate fetched at pay time). Failed /
+     * cancelled attempts may retry; each attempt mints a new tran_id /
+     * transaction server-side.
+     */
+    public function pay(PaySessionRequest $request, Session $session, SslCommerzService $sslcommerz, PaddleService $paddle, ExchangeRateService $rates): JsonResponse
+    {
+        $this->authorize('pay', $session);
+
+        abort_unless(
+            $session->status === 'scheduled',
+            422,
+            'This session cannot be paid yet — it must be accepted by the mentor first.'
+        );
+        abort_unless(
+            in_array($session->payment_status, ['pending', 'failed', 'cancelled'], true),
+            422,
+            'This session has already been paid.'
+        );
+
+        $gateway = $request->validated('gateway');
+        $session->forceFill(['payment_gateway' => $gateway])->saveQuietly();
+
+        if ($gateway === 'paddle') {
+            abort_unless($paddle->isConfigured(), 503, 'Paddle payments are not configured.');
+            $rateInfo = $rates->bdtToUsdRate();
+            abort_if($rateInfo === null, 503, 'Currency conversion is unavailable right now — please pay with SSLCommerz instead.');
+
+            $result = $paddle->createTransaction($session, $request->user(), $rateInfo);
+            $session->refresh()->load(['mentor.mentorProfile', 'student.studentProfile']);
+
+            return response()->json([
+                'data' => new SessionResource($session),
+                'gateway' => 'paddle',
+                'transaction_id' => $result['transaction_id'],
+                'paddle_amount_cents' => $result['amount_cents'],
+                'exchange_rate' => (float) $session->exchange_rate,
+                'exchange_rate_date' => $session->exchange_rate_date?->toDateString(),
+            ]);
+        }
+
+        $result = $sslcommerz->initiate($session, $request->user());
+        $session->refresh()->load(['mentor.mentorProfile', 'student.studentProfile']);
+
+        return response()->json([
+            'data' => new SessionResource($session),
+            'gateway' => 'sslcommerz',
+            'payment_url' => $result['payment_url'],
+            'tran_id' => $result['tran_id'],
+        ]);
     }
 
     public function destroy(Request $request, Session $session): JsonResponse

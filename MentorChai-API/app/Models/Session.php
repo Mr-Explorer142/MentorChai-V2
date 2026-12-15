@@ -17,7 +17,7 @@ class Session extends Model
 
     protected $fillable = ['title', 'mentor_id', 'student_id', 'scheduled_at', 'duration_minutes', 'status', 'price', 'payment_status', 'payment_gateway', 'paddle_transaction_id', 'paddle_amount_cents', 'exchange_rate', 'exchange_rate_date', 'tran_id', 'val_id', 'paid_at'];
 
-    public const STATUSES = ['scheduled', 'live', 'completed', 'cancelled'];
+    public const STATUSES = ['pending_approval', 'scheduled', 'live', 'completed', 'cancelled', 'rejected'];
 
     public const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'cancelled'];
 
