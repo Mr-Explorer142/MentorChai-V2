@@ -77,7 +77,7 @@ export function MentorCard({ mentor }: { mentor: Mentor }) {
           </p>
         </div>
         {mentor.isOnline ? (
-          <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+          <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
             <Link to={`/mentors/${mentor.id}/book`} aria-label={`Book a session with ${mentor.name}`}>
               Book <ArrowRight aria-hidden />
             </Link>

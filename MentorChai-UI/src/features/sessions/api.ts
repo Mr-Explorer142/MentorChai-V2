@@ -53,6 +53,69 @@ export async function payForSession(
   }
 }
 
+export interface VideoCallToken {
+  app_id: string
+  channel: string
+  uid: number
+  token: string
+  expires_in: number
+  is_mentor: boolean
+}
+
+/** POST /sessions/{id}/video/token — paid participants only (403 unpaid). */
+export async function fetchVideoToken(id: number): Promise<VideoCallToken> {
+  const { data } = await apiClient.post<{ data: VideoCallToken }>(`/sessions/${id}/video/token`)
+  return data.data
+}
+
+/** POST /sessions/{id}/video/end — record "end this call" intent + broadcast. */
+export async function endVideoSession(id: number): Promise<MentorshipSession> {
+  const { data } = await apiClient.post<{ data: MentorshipSession }>(`/sessions/${id}/video/end`)
+  return data.data
+}
+
+export interface LeaveVideoResult {
+  session: MentorshipSession
+  completed: boolean
+}
+
+/** POST /sessions/{id}/video/leave — idempotent per-side leave. */
+export async function leaveVideoSession(id: number): Promise<LeaveVideoResult> {
+  const { data } = await apiClient.post<{ data: MentorshipSession; completed: boolean }>(
+    `/sessions/${id}/video/leave`,
+  )
+  return { session: data.data, completed: data.completed }
+}
+
+export interface SessionChatMessage {
+  id: number
+  user_id: number
+  user_name?: string | null
+  body: string
+  created_at?: string | null
+}
+
+export async function fetchVideoMessages(id: number): Promise<SessionChatMessage[]> {
+  const { data } = await apiClient.get<{ data: SessionChatMessage[] }>(`/sessions/${id}/video/messages`)
+  return data.data
+}
+
+export async function sendVideoMessage(id: number, body: string): Promise<SessionChatMessage> {
+  const { data } = await apiClient.post<{ data: SessionChatMessage }>(`/sessions/${id}/video/messages`, { body })
+  return data.data
+}
+
+export async function submitReview(
+  sessionId: number,
+  rating: number,
+  comment?: string,
+): Promise<void> {
+  await apiClient.post(`/sessions/${sessionId}/reviews`, {
+    rating,
+    ...(comment?.trim() ? { comment: comment.trim() } : {}),
+  })
+}
+
 export function useMySessions() {
   const token = useAuthStore((state) => state.token)
   return useQuery({

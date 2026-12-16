@@ -244,6 +244,11 @@ export function NotificationBell() {
                       `${notification.data.duration_minutes ?? ""} min · ${formatPrice(notification.data.price ?? 0)} · `}
                     {notification.created_at ? new Date(notification.created_at).toLocaleString() : ""}
                   </p>
+                  {(notification.data.student_note ?? session?.student_note) && (
+                    <p className="mt-1.5 line-clamp-3 text-xs text-muted-foreground italic">
+                      &ldquo;{notification.data.student_note ?? session?.student_note}&rdquo;
+                    </p>
+                  )}
                   {session && (
                     <div className="mt-3 flex flex-wrap items-center gap-2" onClick={(event) => event.stopPropagation()}>
                       <Badge variant="outline" className="capitalize">{session.status.replaceAll("_", " ")}</Badge>

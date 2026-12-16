@@ -151,6 +151,26 @@ class BookingPaymentTest extends TestCase
         $this->assertSame('paid', $session->payment_status);
     }
 
+    public function test_success_callback_notifies_mentor_even_when_broadcasting_fails(): void
+    {
+        // Simulate Reverb being unreachable: broadcasts throw fast.
+        config([
+            'broadcasting.default' => 'reverb',
+            'broadcasting.connections.reverb.options.host' => '127.0.0.1',
+            'broadcasting.connections.reverb.options.port' => 9,
+            'broadcasting.connections.reverb.options.timeout' => 1,
+        ]);
+
+        $session = $this->pendingSession();
+        Http::fake(['sandbox.sslcommerz.com/validator/*' => Http::response(['status' => 'VALIDATED', 'tran_id' => $session->tran_id, 'amount' => '600.00', 'currency_type' => 'BDT'], 200)]);
+
+        $this->call('POST', route('payments.sslcommerz.success'), $this->validCallbackPayload($session))
+            ->assertRedirect('http://localhost:5173/dashboard?payment=success&session='.$session->id);
+
+        $this->assertSame('paid', $session->refresh()->payment_status);
+        $this->assertSame(1, $this->mentor->fresh()->notifications()->count());
+    }
+
     public function test_fail_and_cancel_callbacks_close_pending_session(): void
     {
         $session = $this->pendingSession();
@@ -196,6 +216,34 @@ class BookingPaymentTest extends TestCase
             ->postJson("/api/v1/sessions/{$session->id}/pay", ['gateway' => 'sslcommerz'])
             ->assertStatus(502)
             ->assertJsonPath('message', 'Payment gateway rejected the request. (Invalid store id)');
+    }
+
+    public function test_booking_stores_optional_student_note_for_the_mentor(): void
+    {
+        $response = $this->actingAs($this->student)
+            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", [
+                'topic' => 'Laravel',
+                'duration_minutes' => 60,
+                'student_note' => '  I am preparing for an exam next week — queues please.  ',
+            ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('data.student_note', 'I am preparing for an exam next week — queues please.');
+
+        $this->assertDatabaseHas('mentorship_sessions', ['student_id' => $this->student->id, 'student_note' => 'I am preparing for an exam next week — queues please.']);
+    }
+
+    public function test_booking_without_note_stores_null_and_rejects_overlong_note(): void
+    {
+        $this->actingAs($this->student)
+            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", ['topic' => 'Laravel', 'duration_minutes' => 30])
+            ->assertCreated()
+            ->assertJsonPath('data.student_note', null);
+
+        $this->actingAs($this->student)
+            ->postJson("/api/v1/mentors/{$this->mentor->id}/book", ['topic' => 'Laravel', 'duration_minutes' => 30, 'student_note' => str_repeat('a', 1001)])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('student_note');
     }
 
     private function acceptedSession(): Session

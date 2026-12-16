@@ -13,6 +13,7 @@ export const DURATION_OPTIONS = [
 export const bookingSchema = z.object({
   topic: z.string().min(1, "Please pick a session topic"),
   duration_minutes: z.union([z.literal(30), z.literal(60), z.literal(90), z.literal(120), z.literal(150), z.literal(180)]),
+  student_note: z.string().trim().max(1000, "Please keep your note under 1000 characters").optional(),
 })
 
 export type BookingFormValues = z.infer<typeof bookingSchema>

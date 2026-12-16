@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SessionController;
 use App\Http\Controllers\Api\V1\StudentController;
+use App\Http\Controllers\Api\V1\VideoCallController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -72,6 +73,14 @@ Route::prefix('v1')->group(function () {
         Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
         Route::post('/sessions/{session}/reviews', [ReviewController::class, 'store'])->name('sessions.reviews.store');
+
+        // Agora video call: token issuance (paid-only), both-leave
+        // completion flow, and in-call chat.
+        Route::post('/sessions/{session}/video/token', [VideoCallController::class, 'token'])->name('sessions.video.token');
+        Route::post('/sessions/{session}/video/end', [VideoCallController::class, 'end'])->name('sessions.video.end');
+        Route::post('/sessions/{session}/video/leave', [VideoCallController::class, 'leave'])->name('sessions.video.leave');
+        Route::get('/sessions/{session}/video/messages', [VideoCallController::class, 'messages'])->name('sessions.video.messages.index');
+        Route::post('/sessions/{session}/video/messages', [VideoCallController::class, 'storeMessage'])->name('sessions.video.messages.store');
 
         Route::post('/mentors/{user}/book', BookingController::class)->name('mentors.book');
         Route::post('/payments/paddle/verify', [PaddlePaymentController::class, 'verify'])->name('payments.paddle.verify');

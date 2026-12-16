@@ -47,7 +47,7 @@ export function StudentProfilePage() {
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 py-24 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Student not found</h1>
         <p className="mt-3 text-muted-foreground">This profile doesn&apos;t exist or isn&apos;t public.</p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
           <Link to="/mentors">Browse mentors</Link>
         </Button>
       </main>

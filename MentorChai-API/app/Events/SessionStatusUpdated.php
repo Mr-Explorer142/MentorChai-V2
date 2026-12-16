@@ -60,6 +60,10 @@ class SessionStatusUpdated implements ShouldBroadcast
             'mentor_id' => $this->session->mentor_id,
             'student_id' => $this->session->student_id,
             'scheduled_at' => $this->session->scheduled_at?->toIso8601String(),
+            'video_end_requested_at' => $this->session->video_end_requested_at?->toIso8601String(),
+            'video_end_requested_by' => $this->session->video_end_requested_by,
+            'mentor_left_at' => $this->session->mentor_left_at?->toIso8601String(),
+            'student_left_at' => $this->session->student_left_at?->toIso8601String(),
             'updated_at' => now()->toIso8601String(),
         ];
     }

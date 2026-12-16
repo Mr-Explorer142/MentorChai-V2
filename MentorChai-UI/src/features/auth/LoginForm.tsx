@@ -77,7 +77,7 @@ export function LoginForm() {
           )}
         />
 
-        <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90" disabled={isSubmitting}>
+        <Button type="submit" className="w-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <LogIn aria-hidden />}
           {isSubmitting ? "Signing in…" : "Sign in"}
         </Button>

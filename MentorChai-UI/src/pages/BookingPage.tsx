@@ -43,7 +43,7 @@ export function BookingPage() {
         <p className="mt-3 text-muted-foreground">
           This mentor can&apos;t be booked right now. Browse other verified mentors instead.
         </p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
           <Link to="/mentors">Browse mentors</Link>
         </Button>
       </main>

@@ -48,7 +48,7 @@ function LiveSessionMock() {
         <Button size="icon" variant="outline" aria-label="Voice on" className="shrink-0 text-primary">
           <Mic className="size-4" aria-hidden />
         </Button>
-        <Button size="icon" className="shrink-0 bg-accent text-accent-foreground hover:bg-accent/90" aria-label="Video on">
+        <Button size="icon" className="shrink-0 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300" aria-label="Video on">
           <Video className="size-4" aria-hidden />
         </Button>
       </div>
@@ -89,7 +89,7 @@ export function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-accent text-base text-accent-foreground hover:bg-accent/90">
+            <Button asChild size="lg" className="bg-accent text-base text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
               <Link to="/mentors">
                 Find a Mentor <ArrowRight aria-hidden />
               </Link>

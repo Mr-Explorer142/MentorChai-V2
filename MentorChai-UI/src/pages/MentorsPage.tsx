@@ -273,7 +273,7 @@ export function MentorsPage() {
             </Button>
             <Button
               type="button"
-              className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90 sm:flex-none"
+              className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300 sm:flex-none"
               onClick={() => setDrawerOpen(false)}
             >
               Show {mentors.length} mentor{mentors.length === 1 ? "" : "s"}

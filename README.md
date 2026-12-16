@@ -21,7 +21,9 @@ per session — from just ৳150, via **SSLCommerz (BDT)** or **Paddle (USD, san
 
 Both sides (mentor *and* student) are live simultaneously: bookings, session status changes
 (`scheduled → live → completed`) and reviews appear on the other side instantly via
-**Laravel Reverb** WebSocket broadcasting.
+**Laravel Reverb** WebSocket broadcasting. Once a session is paid, mentor and student join a
+built-in **Agora** video room (mic, camera, screen share, in-call chat) at
+`/sessions/{id}/video` — no external meeting link needed.
 
 ## Key features
 
@@ -30,7 +32,13 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 - **Affordable pricing** — pay-per-session, transparent mentor-set rates, no subscription
 - **Dual payments** — students choose **SSLCommerz** (BDT: bKash, Nagad, cards) or **Paddle** (USD sandbox overlay, converted at the live Frankfurter rate); if SSLCommerz isn't working, the booking page suggests Paddle for the payment demonstration
 - **Verified mentors** — reviewed profiles, expertise tags, cached ratings
-- **Reviews & progress** — one review per completed session, mentor rating stays in sync
+- **Live video calling (Agora)** — paid sessions unlock a 1-to-1 video room with mic/camera
+  toggles, screen sharing and in-call chat; the session only completes once **both** sides
+  have left, so a network drop never ends a paid session by accident
+- **Booking note** — students can attach an optional note/questions to their booking request,
+  which the mentor reads (dashboard + notification) before accepting or rejecting
+- **Reviews & progress** — students get an optional review prompt right after leaving the
+  call; one review per session, mentor rating stays in sync and shows on the mentor's profile
 - **Professional public profiles** for both roles — education history (SSC→PhD, institution + result),
   preferred working hours, achievements, occupation — with student reviews on mentor profiles
 - **Verified mentors** — badge + listing only when the profile is 100% complete **and** manually
@@ -55,6 +63,7 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 | SSLCommerz | sandbox/live (`SSLCZ_*`) | BDT payment gateway (bKash, Nagad, cards) with server-side validation + IPN |
 | Paddle Billing | sandbox (`PADDLE_*`) | USD payment demonstration — per-booking dynamic transactions via Paddle.js overlay |
 | Frankfurter API | `api.frankfurter.dev/v2` (no key) | Live BDT→USD reference rates for Paddle conversion (cached server-side) |
+| Agora RTC | `boogiefromzk/agora-token` 1.0.4 (`AGORA_*`) | Server-side RTC token generation (007 tokens) — the App Certificate never reaches the browser; tokens are issued only for paid sessions |
 | Cloudinary | production target | Photo/image uploads — avatars & achievement images |
 | Cloudflare R2 | production target (S3-compatible disk) | Private file uploads — NID & occupation-proof documents |
 
@@ -79,6 +88,7 @@ Both sides (mentor *and* student) are live simultaneously: bookings, session sta
 | Zod | 4.6.7 (+ `@hookform/resolvers` 7.0.13) | Validation schemas |
 | Lucide | 1.89.0 | Icons |
 | Paddle.js | CDN v2 (`cdn.paddle.com`) | Paddle sandbox overlay checkout |
+| Agora RTC Web SDK | 4.24.10 (`agora-rtc-sdk-ng`) | Video-calling client (lazy-loaded chunk — only on the video page) |
 | oxlint | 1.97.0 | Lint (`npm run lint`) |
 
 ### Tooling
@@ -101,11 +111,14 @@ flowchart LR
     DB[("MySQL 8<br/>or SQLite")]
     REV["Laravel Reverb<br/>WebSockets :8080"]
     PAY["SSLCommerz (BDT) · Paddle (USD sandbox)<br/>Frankfurter live BDT→USD rates"]
+    AGO["Agora RTC<br/>per-session channel + tokens"]
 
     Pages --> RQ -->|"VITE_API_URL"| REST
     Pages --> ZS
+    Pages -->|"mic/cam/screen"| AGO
     REST --> DB
     REST --> PAY
+    REST -->|"RTC token (paid only)"| AGO
     REST --> EV --> REV
     REV -.->|"private-session.{id} · private-mentor.{id}"| Pages
 ```
@@ -127,13 +140,13 @@ MentorChai-V2/
 ├── README.md
 ├── MentorChai-API/                 # Laravel 13 API-only backend
 │   ├── app/
-│   │   ├── Events/                 # SessionStatusUpdated (Reverb)
+│   │   ├── Events/                 # SessionStatusUpdated, SessionVideoMessage (Reverb, queued + fail-safe dispatch)
 │   │   ├── Http/
-│   │   │   ├── Controllers/Api/V1/ # Auth, Mentor, Session, Review, Booking, Payment, PaddlePayment, Health
-│   │   ├── Services/               # SslCommerzService, PaddleService, ExchangeRateService (Frankfurter)
+│   │   │   ├── Controllers/Api/V1/ # Auth, Mentor, Session, Review, Booking, Payment, PaddlePayment, VideoCall, Health
+│   │   ├── Services/               # SslCommerzService, PaddleService, ExchangeRateService (Frankfurter), AgoraService (RTC tokens)
 │   │   │   ├── Requests/           # Auth / Session / Review Form Requests
 │   │   │   └── Resources/          # User, Mentor, Session, Review…
-│   │   ├── Models/                 # User, MentorProfile, StudentProfile, Session, Review
+│   │   ├── Models/                 # User, MentorProfile, StudentProfile, Session, SessionMessage, Review
 │   │   └── Policies/               # SessionPolicy
 │   ├── config/                     # cors.php, sanctum.php, reverb.php, broadcasting.php
 │   ├── database/
@@ -150,13 +163,14 @@ MentorChai-V2/
         ├── features/
         │   ├── auth/               # api, zod schemas, LoginForm, RegisterForm
         │   ├── mentors/            # api, MentorCard, fallback data
-        │   ├── booking/            # booking form, gateway selector (SSLCommerz/Paddle), Paddle.js loader
-        │   ├── sessions/           # api
+        │   ├── booking/            # booking form (+ optional student note), gateway selector, Paddle.js loader
+        │   ├── sessions/           # api (incl. video token/end/leave/chat, review submit)
+        │   ├── video/              # ReviewPrompt (post-call student review modal)
         │   └── landing/            # Hero, Stats, Features, HowItWorks, Pricing…
-        ├── hooks/  lib/            # api-client (axios), utils
+        ├── hooks/  lib/            # api-client (axios), echo (Reverb), utils
         ├── stores/                 # auth-store, theme-store (zustand persist)
         ├── types/                  # api types
-        └── pages/                  # Home, Login, Register, Mentors, Dashboard, 404
+        └── pages/                  # Home, Login, Register, Mentors, Dashboard, VideoSessionPage (Agora, lazy), 404
 ```
 
 ## Color scheme — Teal + Amber
@@ -199,8 +213,8 @@ copy .env.example .env        # ships with MySQL; switch the DB block to SQLite 
 php artisan key:generate
 php artisan migrate:fresh --seed
 php artisan serve             # http://localhost:8000  (health: /api/v1/health)
-php artisan reverb:start      # optional — real-time WebSockets on :8080
-php artisan test              # 46 tests
+php artisan reverb:start      # optional — instant chat/status push on :8080 (polling fallbacks cover dev without it)
+php artisan test              # 74 tests
 ```
 
 > **SQLite quick start:** in `.env`, use `DB_CONNECTION=sqlite` (and
@@ -219,6 +233,13 @@ npm run dev                   # http://localhost:5173
 npm run build                 # production build (tsc + vite)
 npm run lint                  # oxlint
 ```
+
+> **Video calling (Agora):** create a project at [console.agora.io](https://console.agora.io)
+> (RTC use case), then copy its **App ID** and **Primary Certificate** (make sure the
+> certificate is enabled) into `MentorChai-API/.env` as `AGORA_APP_ID` /
+> `AGORA_APP_CERTIFICATE`, and the same App ID into `MentorChai-UI/.env` as
+> `VITE_AGORA_APP_ID`. No per-session tokens are stored anywhere — Laravel mints a
+> short-lived token per join.
 
 ### Demo credentials (seeded)
 
@@ -244,10 +265,12 @@ If the API is offline, the UI gracefully falls back to sample mentors.
 | | `SSLCZ_STORE_ID/PASSWORD`, `SSLCZ_TESTMODE` | SSLCommerz sandbox/live store credentials |
 | | `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, `PADDLE_ENVIRONMENT`, `PADDLE_CURRENCY` | Paddle sandbox keys (`_sdbx` API key, `test_` client token); webhook secret from the notification destination |
 | | `PADDLE_BDT_USD_RATE` | optional emergency fallback — normally the live Frankfurter rate is fetched & cached |
+| | `AGORA_APP_ID`, `AGORA_APP_CERTIFICATE` | Agora project credentials (console.agora.io → Project Overview; certificate enabled) — secret, API-only, used to mint per-session RTC tokens |
 | | `FILESYSTEM_DISK`, `AWS_*` | storage disk; point the S3-compatible disk at **Cloudflare R2** in production (photos target **Cloudinary**) |
 | `MentorChai-UI/.env` | `VITE_API_URL` | `http://localhost:8000/api/v1` |
 | | `VITE_REVERB_*` | optional, for Echo/Reverb client |
 | | `VITE_PADDLE_CLIENT_TOKEN`, `VITE_PADDLE_ENVIRONMENT` | public-safe Paddle.js token (`test_…` in sandbox) + environment |
+| | `VITE_AGORA_APP_ID` | public-safe Agora App ID (same value as `AGORA_APP_ID`); join tokens come from the API, never put the certificate here |
 
 ## Real-time foundation
 
@@ -257,10 +280,15 @@ If the API is offline, the UI gracefully falls back to sample mentors.
 - `private-session.{sessionId}` — both mentor & student of that session
 - `private-mentor.{mentorId}` — the mentor's dashboard
 
-Channel authorization lives in `routes/channels.php`. To consume it from the UI, add
-Laravel Echo + `pusher-js` with the `VITE_REVERB_*` env vars and subscribe on the
-dashboard — both sides then update simultaneously without polling. Run
-`php artisan reverb:start` locally (or point `BROADCAST_CONNECTION` at Pusher in production).
+Channel authorization lives in `routes/channels.php`. The UI consumes it via Laravel Echo +
+`pusher-js` (`src/lib/echo.ts`, `VITE_REVERB_*` env vars) for dashboard notifications and
+in-call chat (`SessionVideoMessage` on `private-session.{id}`). Session/chat broadcasts are
+dispatched fail-safely (queued, try/catch + log, notifications sent first), so a Reverb outage can
+never block a request or skip a notification. If Reverb isn't running
+(dev setups often skip it), the call page falls back to polling — chat history every ~4s and
+session status every ~5s — so calls still work end-to-end. Run
+`php artisan reverb:start` locally for instant push (or point `BROADCAST_CONNECTION` at
+Pusher in production).
 
 ## API endpoints (`/api/v1`)
 
@@ -285,8 +313,12 @@ dashboard — both sides then update simultaneously without polling. Run
 | POST | `/sessions` | Sanctum (mentor) | Create session (15/30/45/60 min) |
 | GET / DELETE | `/sessions/{session}` | Sanctum (owner) | Show / delete |
 | PATCH | `/sessions/{session}/status` | Sanctum (owner) | Update status + **broadcast** |
-| POST | `/sessions/{session}/reviews` | Sanctum (booked student) | Review a completed session (1–5 stars) |
-| POST | `/mentors/{user}/book` `{topic, duration_minutes, gateway}` | Sanctum (student) | Instant booking: creates a pending-payment session, returns SSLCommerz `payment_url` **or** Paddle `transaction_id` (+ converted cents) |
+| POST | `/sessions/{session}/reviews` | Sanctum (booked student) | Review a completed session — or right after leaving the video call (1–5 stars, optional comment) |
+| POST | `/sessions/{session}/video/token` | Sanctum (participant) | Agora RTC token for the session channel — **403 unless paid**, 409 unless `scheduled/live` and caller hasn't left; flips `scheduled → live` |
+| POST | `/sessions/{session}/video/end` | Sanctum (participant) | Record "end this call" intent + broadcast so the partner leaves too (session completes only after both leave) |
+| POST | `/sessions/{session}/video/leave` | Sanctum (participant) | Idempotent per-side leave; completes the session when both sides have left |
+| GET/POST | `/sessions/{session}/video/messages` | Sanctum (participant) | In-call chat history (last 100) / send message (persisted + broadcast) |
+| POST | `/mentors/{user}/book` `{topic, duration_minutes, gateway, student_note?}` | Sanctum (student) | Instant booking: creates a `pending_approval` session (optional student note ≤1000 chars shown to the mentor), notifies the mentor — payment happens after acceptance via `/sessions/{id}/pay` |
 | POST | `/payments/sslcommerz/{success,fail,cancel,ipn}` | gateway | Browser callbacks + IPN; server re-validates with the SSLCommerz validator before marking paid (idempotent) |
 | GET | `/payments/paddle/exchange-rate` | public | Cached live BDT→USD rate + date from Frankfurter (powers the booking form estimate) |
 | POST | `/payments/paddle/verify` | Sanctum (owner student) | Verify-on-return: server re-fetches the transaction from Paddle and marks the session paid only on exact match |
@@ -323,6 +355,30 @@ session, and the price is always recomputed server-side (mentor hourly rate × d
 
 Abandoned pending payments are cancelled by `php artisan sessions:prune-pending-payments`.
 
+## Video calling — Agora (paid sessions only)
+
+Once a session is `paid`, both sides get a **Join Session** button leading to
+`/sessions/:id/video`, a built-in 1-to-1 Agora room (channel `mentorchai-session-{id}`, both
+participants publish mic/cam):
+
+- **Token-gated joining** — `POST /sessions/{id}/video/token` mints a short-lived (4h) RTC
+  token server-side (`AgoraService`, App Certificate stays in the API `.env`). Unpaid
+  sessions, non-participants, and anyone who already left get 403/409.
+- **Both-leave completion** — *Leave* exits only your side; *End session* records an end
+  request and broadcasts it so the partner leaves too. The session flips to `completed`
+  only when **both** `mentor_left_at` and `student_left_at` are set — a dropped connection
+  never calls `/video/leave`, so a participant with network trouble simply rejoins with a
+  fresh token. (The dashboard status control remains as a manual override.)
+- **In-call chat** — messages persist in `session_messages` and broadcast over the existing
+  `private-session.{id}` Reverb channel; with Reverb stopped, the page polls history every
+  ~4s and session status every ~5s instead.
+- **Post-call review** — when the student leaves, an optional review prompt appears
+  immediately (skippable); the review then shows on the mentor's public profile.
+- **Dev notes** — the join is StrictMode-safe (single-flight, ref-counted teardown) and
+  sweeps already-publishing remote users after joining, so both join orders work. The Agora
+  SDK is lazy-loaded so it stays out of the initial bundle. Camera/mic/screen-share need a
+  secure context (localhost counts).
+
 ## Mentor verification (manual, by design)
 
 A mentor gets the **verified badge** and appears on the Mentors page only when **both** hold:
@@ -343,14 +399,14 @@ logged in; `is_online` = last seen within 3 minutes.
 
 ## Roadmap
 
-- [ ] Echo/Reverb client in the UI (live status on dashboards)
-- [x] Booking flow: student books an online mentor from the mentor card/profile
+- [x] Echo/Reverb client in the UI (live status on dashboards, notifications, in-call chat)
+- [x] Booking flow: student books an online mentor from the mentor card/profile (+ optional student note)
 - [x] Payments per session — SSLCommerz (BDT) + Paddle (USD sandbox demonstration)
-- [ ] Video sessions embedded in the session room (video calling dependency — name to be added)
+- [x] Video sessions embedded in the session room — Agora RTC, paid-only tokens, both-leave completion, in-call chat, post-call review prompt
 - [ ] Production storage: Cloudinary for photo uploads, Cloudflare R2 for file uploads
 - [ ] Mentor availability calendar + reminders
 - [ ] Admin moderation for mentor verification
-- [ ] Code-splitting & bundle budget (currently one ~740 kB chunk)
+- [ ] Code-splitting & bundle budget (video page already lazy-loaded; main chunk still large)
 
 ## What I learned / engineering decisions
 
@@ -375,6 +431,12 @@ logged in; `is_online` = last seen within 3 minutes.
   (cached, with stale/env fallbacks) and the charged cents + rate are stored on the session
   for exact webhook/verify matching. Neither gateway's browser callback is ever trusted —
   both confirm server-side, idempotently.
+- **Paid-gated video, both-leave completion** — Agora tokens are minted server-side only
+  after payment (the browser callback is never trusted, same principle as the gateways).
+  A session completes only when *both* sides have explicitly left, so a network drop can't
+  burn a paid session; session/chat broadcasts are dispatched fail-safely (queued + caught)
+  with polling fallbacks so calls work even without a queue worker or Reverb running locally,
+  and the status endpoint rejects invalid transitions (e.g. `completed → live`).
 
 ## Author
 

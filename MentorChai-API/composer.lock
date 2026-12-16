@@ -4,8 +4,42 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d937784cdf7ffca488cda87689926e14",
+    "content-hash": "1c19157c2792bc9a158ddc198c894c87",
     "packages": [
+        {
+            "name": "boogiefromzk/agora-token",
+            "version": "v1.0.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/boogiefromzk/agora-token-php.git",
+                "reference": "499656e8ef7a862e12124877a300f1bab1f59c18"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/boogiefromzk/agora-token-php/zipball/499656e8ef7a862e12124877a300f1bab1f59c18",
+                "reference": "499656e8ef7a862e12124877a300f1bab1f59c18",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.1"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "BoogieFromZk\\AgoraToken\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "ISC"
+            ],
+            "description": "Intended to make Agora Tools for PHP repository folder as a package installable with Composer.",
+            "support": {
+                "issues": "https://github.com/boogiefromzk/agora-token-php/issues",
+                "source": "https://github.com/boogiefromzk/agora-token-php/tree/v1.0.4"
+            },
+            "time": "2026-10-18T21:11:39+00:00"
+        },
         {
             "name": "brick/math",
             "version": "1.0.0",
