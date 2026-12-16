@@ -43,7 +43,7 @@ export function CompletionCard({ profile }: { profile: MentorProfile }) {
   const missing = profile.completion_missing ?? []
 
   return (
-    <Card className="border-primary/30 bg-secondary/40">
+    <Card className="shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex flex-wrap items-center gap-2 text-base">
           Profile completion: {percent}%

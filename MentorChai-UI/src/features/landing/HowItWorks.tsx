@@ -30,8 +30,8 @@ const steps: Step[] = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20 border-y border-border bg-secondary/40">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20 border-y border-border">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">How it works</p>
           <h2 id="how-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -39,16 +39,12 @@ export function HowItWorks() {
           </h2>
         </div>
 
-        <ol className="relative mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-          <div
-            className="absolute left-0 right-0 top-7 hidden h-0.5 bg-gradient-to-r from-primary/0 via-primary/40 to-accent/60 md:block"
-            aria-hidden
-          />
+        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map(({ icon: Icon, title, description }, index) => (
-            <li key={title} className="relative flex flex-col items-center text-center">
-              <div className="relative z-10 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/25 ring-4 ring-background">
-                <Icon className="size-6" aria-hidden />
-                <span className="absolute -right-2 -top-2 flex size-6 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+            <li key={title} className="flex flex-col items-center text-center">
+              <div className="relative flex size-11 items-center justify-center rounded-full border border-border bg-secondary text-primary">
+                <Icon className="size-5" aria-hidden />
+                <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border border-border bg-background text-[11px] font-semibold text-muted-foreground">
                   {index + 1}
                 </span>
               </div>

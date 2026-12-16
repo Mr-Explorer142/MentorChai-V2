@@ -79,12 +79,11 @@ export function ProfilePage() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
-      <Card className="overflow-hidden">
-        <div className="h-24 bg-gradient-to-r from-primary to-accent sm:h-28" aria-hidden />
-        <CardContent className="relative pt-0">
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="relative -mt-12">
-              <Avatar className="size-24 border-4 border-card shadow-lg">
+      <Card className="shadow-sm">
+        <CardContent>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative">
+              <Avatar className="size-20 ring-1 ring-border">
                 {avatarUrl && <AvatarImage src={avatarUrl} alt={user.name} />}
                 <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">
                   {getInitials(user.name)}
@@ -93,7 +92,7 @@ export function ProfilePage() {
               <Button
                 type="button"
                 size="icon"
-                className="absolute -bottom-1 -right-1 size-8 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+                className="absolute -bottom-1 -right-1 size-8 rounded-full"
                 aria-label="Upload profile photo"
                 onClick={() => avatarInputRef.current?.click()}
               >
@@ -109,7 +108,7 @@ export function ProfilePage() {
                 onChange={(e) => void handleAvatar(e.target.files?.[0])}
               />
             </div>
-            <div className="min-w-0 flex-1 pb-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-bold tracking-tight">{user.name}</h1>
                 {isMentor && mentorProfile?.is_verified && <VerifiedBadge />}
@@ -126,11 +125,11 @@ export function ProfilePage() {
                 </span>
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 pb-1">
+            <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" onClick={() => navigate("/dashboard")}>
                 Dashboard
               </Button>
-              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+              <Button asChild>
                 <Link to={publicPath}>
                   <ExternalLink aria-hidden /> View public profile
                 </Link>

@@ -112,7 +112,6 @@ function DocumentRow({
         <Button
           type="button"
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
         >

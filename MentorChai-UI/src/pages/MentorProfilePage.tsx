@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query"
-import { Clock3, GraduationCap, MapPin, Star } from "lucide-react"
+import { ClipboardList, Clock3, GraduationCap, MapPin, Star, UserRound } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { AchievementsGrid, EducationTimeline, ReviewsList } from "@/features/profile/PublicSections"
+import { SectionCard } from "@/features/profile/SectionCard"
 import { PresenceDot, VerifiedBadge } from "@/features/profile/ProfileBadges"
 import { fetchMentorReviews, fetchPublicMentor, occupationLabel } from "@/features/profile/api"
 import { formatPrice, getInitials } from "@/lib/utils"
@@ -59,17 +60,16 @@ export function MentorProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-      <Card className="overflow-hidden">
-        <div className="h-24 bg-gradient-to-r from-primary to-accent sm:h-28" aria-hidden />
-        <CardContent className="pt-0">
-          <div className="flex flex-wrap items-end gap-4">
-            <Avatar className="size-24 border-4 border-card shadow-lg">
+      <Card className="shadow-sm">
+        <CardContent>
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar className="size-20 ring-1 ring-border">
               {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={user.name} />}
               <AvatarFallback className="bg-primary text-2xl font-bold text-primary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>
-            <div className="min-w-0 flex-1 pb-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-2xl font-bold tracking-tight">{user.name}</h1>
                 {profile?.is_verified && <VerifiedBadge />}
@@ -93,7 +93,7 @@ export function MentorProfilePage() {
                 </span>
               </p>
             </div>
-            <div className="pb-1 text-right">
+            <div className="text-right">
               <p>
                 <span className="text-2xl font-bold text-primary">{profile ? formatPrice(profile.hourly_rate) : "—"}</span>
                 <span className="text-sm text-muted-foreground"> /hour</span>
@@ -117,7 +117,7 @@ export function MentorProfilePage() {
           </div>
 
           {profile && profile.expertise.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-1.5">
+            <div className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4">
               {profile.expertise.map((skill) => (
                 <Badge key={skill} variant="secondary" className="font-normal">{skill}</Badge>
               ))}
@@ -129,14 +129,9 @@ export function MentorProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           {profile?.bio && (
-            <Card>
-              <CardHeader>
-                <CardTitle>About {user.name.split(" ")[0]}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="leading-relaxed text-muted-foreground">{profile.bio}</p>
-              </CardContent>
-            </Card>
+            <SectionCard icon={UserRound} title={`About ${user.name.split(" ")[0]}`}>
+              <p className="leading-relaxed text-muted-foreground">{profile.bio}</p>
+            </SectionCard>
           )}
 
           {profile && <EducationTimeline entries={profile.education_history ?? []} />}
@@ -144,12 +139,18 @@ export function MentorProfilePage() {
           <ReviewsList reviews={reviewsQuery.data ?? []} />
         </div>
 
-        <aside className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Quick facts</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
+        <aside className="self-start lg:sticky lg:top-24">
+          <SectionCard icon={ClipboardList} title="Quick facts">
+            <div className="space-y-3 text-sm">
+              <p className="flex items-center gap-2">
+                <Star className="size-4 shrink-0 fill-accent text-accent" aria-hidden />
+                <span>
+                  <span className="text-muted-foreground">Average review: </span>
+                  {profile && profile.rating > 0
+                    ? `${profile.rating.toFixed(1)}/5${typeof profile.reviews_count === "number" ? ` · ${profile.reviews_count} reviews` : ""}`
+                    : "No reviews yet"}
+                </span>
+              </p>
               {profile?.has_nid_photo && (
                 <p className="flex items-center gap-2">
                   <span className="size-2 rounded-full bg-primary" aria-hidden /> NID verified
@@ -183,8 +184,8 @@ export function MentorProfilePage() {
                 <span className="text-muted-foreground">Member since: </span>
                 {user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "—"}
               </p>
-            </CardContent>
-          </Card>
+            </div>
+          </SectionCard>
         </aside>
       </div>
     </main>

@@ -9,7 +9,7 @@ import { getInitials } from "@/lib/utils"
 
 function LiveSessionMock() {
   return (
-    <Card className="relative w-full max-w-md border-border bg-card p-4 shadow-2xl shadow-primary/15 sm:p-5" aria-label="Preview of a live MentorChai session">
+    <Card className="relative w-full max-w-md border-border bg-card p-4 shadow-sm sm:p-5" aria-label="Preview of a live MentorChai session">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Avatar className="size-11">
@@ -65,12 +65,9 @@ function LiveSessionMock() {
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden" aria-label="Introduction">
-      <div className="hero-blob-teal pointer-events-none absolute -left-40 -top-40 size-[34rem] rounded-full" aria-hidden />
-      <div className="hero-blob-amber pointer-events-none absolute -right-40 top-32 size-[30rem] rounded-full" aria-hidden />
-
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 sm:pb-20 sm:pt-14 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pb-28 lg:pt-24">
-        <div className="animate-fade-up">
+    <section className="relative" aria-label="Introduction">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:pb-20 lg:pt-16">
+        <div>
           <Badge variant="secondary" className="mb-5 border border-border px-3 py-1 text-sm font-medium text-secondary-foreground">
             <BadgeCheck className="mr-1.5 size-4 text-primary" aria-hidden />
             Verified mentors · Real-time sessions
@@ -78,7 +75,7 @@ export function Hero() {
 
           <h1 className="text-[2.1rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
             Learn anything, in{" "}
-            <span className="text-gradient-teal-amber">short live sessions</span>{" "}
+            <span className="text-primary">short live sessions</span>{" "}
             that fit your day.
           </h1>
 
@@ -125,8 +122,8 @@ export function Hero() {
           </dl>
         </div>
 
-        <div className="animate-fade-up flex justify-center lg:justify-end" style={{ animationDelay: "120ms" }}>
-          <div className="animate-float w-full max-w-md">
+        <div className="flex justify-center lg:justify-end">
+          <div className="w-full max-w-md">
             <LiveSessionMock />
           </div>
         </div>

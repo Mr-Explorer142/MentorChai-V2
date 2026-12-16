@@ -9,11 +9,14 @@ import {
 import { ProtectedRoute } from "@/components/common/ProtectedRoute"
 import { Footer } from "@/components/layout/Footer"
 import { Navbar } from "@/components/layout/Navbar"
+import { AboutPage } from "@/pages/AboutPage"
 import { BookingPage } from "@/pages/BookingPage"
+import { ContactPage } from "@/pages/ContactPage"
 import { DashboardPage } from "@/pages/DashboardPage"
 import { HomePage } from "@/pages/HomePage"
 import { LoginPage } from "@/pages/LoginPage"
 import { MentorProfilePage } from "@/pages/MentorProfilePage"
+import { FaqsPage } from "@/pages/FaqsPage"
 import { FeaturesPage } from "@/pages/FeaturesPage"
 import { HowItWorksPage } from "@/pages/HowItWorksPage"
 import { MentorsPage } from "@/pages/MentorsPage"
@@ -92,6 +95,9 @@ export const router = createBrowserRouter([
       { path: "/features", element: <FeaturesPage /> },
       { path: "/how-it-works", element: <HowItWorksPage /> },
       { path: "/pricing", element: <PricingPage /> },
+      { path: "/about", element: <AboutPage /> },
+      { path: "/contact-us", element: <ContactPage /> },
+      { path: "/faqs", element: <FaqsPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
       { path: "/mentors", element: <MentorsPage /> },

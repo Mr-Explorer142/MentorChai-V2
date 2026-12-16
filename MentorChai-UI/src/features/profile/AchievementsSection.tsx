@@ -93,7 +93,7 @@ export function AchievementsSection({ achievements, onChanged }: AchievementsSec
           </CardTitle>
           <CardDescription>Awards, results and milestones shown on your public mentor profile.</CardDescription>
         </div>
-        <Button type="button" size="sm" className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300" onClick={openCreate}>
+        <Button type="button" size="sm"  onClick={openCreate}>
           <Plus aria-hidden /> Add
         </Button>
       </CardHeader>
@@ -176,7 +176,7 @@ export function AchievementsSection({ achievements, onChanged }: AchievementsSec
             <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel
             </Button>
-            <Button type="button" className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300" onClick={() => void handleSubmit()} disabled={busy}>
+            <Button type="button"  onClick={() => void handleSubmit()} disabled={busy}>
               {busy && <Loader2 className="animate-spin" aria-hidden />}
               {editing ? "Save changes" : "Add achievement"}
             </Button>

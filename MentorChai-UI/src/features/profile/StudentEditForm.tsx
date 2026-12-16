@@ -87,7 +87,7 @@ export function StudentEditForm({ profile, onChanged }: { profile: StudentProfil
             <Input id="student-occupation-detail" value={occupationDetail} onChange={(e) => setOccupationDetail(e.target.value)} placeholder="e.g. Student, Dhaka College" />
           </div>
         </div>
-        <Button type="button" className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300" disabled={busy} onClick={() => void handleSave()}>
+        <Button type="button" disabled={busy} onClick={() => void handleSave()}>
           {busy && <Loader2 className="animate-spin" aria-hidden />} Save profile
         </Button>
       </CardContent>

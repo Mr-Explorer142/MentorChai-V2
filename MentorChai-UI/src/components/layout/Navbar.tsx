@@ -1,5 +1,5 @@
 import { ExternalLink, LayoutDashboard, LogOut, Menu, UserRound } from "lucide-react"
-import { Link, useLocation, useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
 import { LogoMark } from "@/components/common/LogoMark"
@@ -25,12 +25,6 @@ import { logoutRequest } from "@/features/auth/api"
 import { getInitials } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 
-const navLinks = [
-  { label: "Features", page: "/features", hash: "#features" },
-  { label: "How it works", page: "/how-it-works", hash: "#how-it-works" },
-  { label: "Pricing", page: "/pricing", hash: "#pricing" },
-]
-
 export function Logo() {
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="MentorChai home">
@@ -44,7 +38,6 @@ export function Logo() {
 
 export function Navbar() {
   const navigate = useNavigate()
-  const location = useLocation()
   const user = useAuthStore((state) => state.user)
   const clearSession = useAuthStore((state) => state.clearSession)
 
@@ -60,22 +53,6 @@ export function Navbar() {
     }
   }
 
-  const isHome = location.pathname === "/"
-
-  // On the homepage these links smooth-scroll to the section; from anywhere
-  // else they navigate to that section's own dedicated page.
-  function renderNavLink(link: (typeof navLinks)[number], className: string) {
-    return isHome ? (
-      <a href={link.hash} className={className}>
-        {link.label}
-      </a>
-    ) : (
-      <Link to={link.page} className={className}>
-        {link.label}
-      </Link>
-    )
-  }
-
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
       <nav
@@ -84,16 +61,6 @@ export function Navbar() {
       >
         <div className="flex items-center gap-8">
           <Logo />
-          <ul className="hidden items-center gap-6 lg:flex">
-            {navLinks.map((link) => (
-              <li key={link.page}>
-                {renderNavLink(
-                  link,
-                  "text-sm font-medium text-muted-foreground transition-colors hover:text-primary",
-                )}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
@@ -183,15 +150,7 @@ export function Navbar() {
                 </SheetTitle>
               </SheetHeader>
               <nav className="mt-4 flex flex-col gap-1 px-4" aria-label="Mobile navigation">
-                {navLinks.map((link) => (
-                  <span key={link.page}>
-                    {renderNavLink(
-                      link,
-                      "block rounded-md px-3 py-2.5 text-base font-medium text-foreground hover:bg-secondary hover:text-secondary-foreground",
-                    )}
-                  </span>
-                ))}
-                <Button asChild className="mt-3 bg-accent font-semibold text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+                <Button asChild className="bg-accent font-semibold text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
                   <Link to="/mentors">Find Mentors</Link>
                 </Button>
                 <div className="mt-4 flex flex-col gap-2 border-t border-border pt-5">

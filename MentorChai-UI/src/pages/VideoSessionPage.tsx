@@ -24,7 +24,6 @@ import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ReviewPrompt } from "@/features/video/ReviewPrompt"
@@ -607,11 +606,10 @@ export function VideoSessionPage() {
       )}
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
-        <Card className="overflow-hidden">
-          <CardContent className="grid gap-4 bg-muted/40 p-4 sm:grid-cols-2 sm:p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div
               ref={localTileRef}
-              className="relative aspect-video overflow-hidden rounded-xl bg-background shadow-sm [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
+              className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted/40 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
               aria-label="Your video"
             >
               {(isCameraOff && !isSharing) && (
@@ -643,7 +641,7 @@ export function VideoSessionPage() {
 
             <div
               ref={remoteTileRef}
-              className="relative aspect-video overflow-hidden rounded-xl bg-background shadow-sm [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
+              className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted/40 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
               aria-label={`${other?.name ?? "Other participant"}'s video`}
             >
               {(!remotePresent || remoteCameraOff) && (
@@ -671,11 +669,10 @@ export function VideoSessionPage() {
                 </span>
               </span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        <Card className="flex min-h-72 flex-col overflow-hidden">
-          <CardContent className="flex flex-1 flex-col p-4">
+        <aside className="flex min-h-72 flex-col rounded-xl border border-border bg-card">
+          <div className="flex flex-1 flex-col p-4">
             <h2 className="text-sm font-semibold">In-call chat</h2>
             <div ref={chatScrollRef} className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1" aria-label="Chat messages">
               {messages.length === 0 ? (
@@ -725,8 +722,8 @@ export function VideoSessionPage() {
                 {sendingChat ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
               </Button>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </aside>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -783,9 +780,8 @@ export function VideoSessionPage() {
         </Button>
       </div>
       <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-muted-foreground">
-        Leaving just exits your side — the session is marked completed only once both of you
-        have left. If your connection drops, simply rejoin from the dashboard; you won&apos;t
-        lose the session.
+        Leaving exits only your side; the session completes once both of you have left.
+        Dropped connection? Rejoin from the dashboard.
       </p>
     </main>
   )

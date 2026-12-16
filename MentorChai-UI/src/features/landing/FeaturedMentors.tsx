@@ -10,7 +10,7 @@ export function FeaturedMentors() {
 
   return (
     <section id="mentors" aria-labelledby="mentors-heading" className="scroll-mt-20">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">Featured mentors</p>

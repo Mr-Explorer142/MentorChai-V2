@@ -58,7 +58,7 @@ const features: Feature[] = [
 export function Features() {
   return (
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-20">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">Why MentorChai</p>
           <h2 id="features-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -73,7 +73,7 @@ export function Features() {
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, description }) => (
             <li key={title}>
-              <Card className="h-full transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10">
+              <Card className="h-full shadow-none">
                 <CardHeader>
                   <span className="mb-2 flex size-11 items-center justify-center rounded-lg bg-secondary text-primary">
                     <Icon className="size-5" aria-hidden />

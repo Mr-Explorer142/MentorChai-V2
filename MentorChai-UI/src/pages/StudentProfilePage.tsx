@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query"
+import { ClipboardList, MessageSquareText, UserRound } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { StarRow } from "@/features/profile/PublicSections"
 import { PresenceDot } from "@/features/profile/ProfileBadges"
+import { SectionCard } from "@/features/profile/SectionCard"
 import {
   educationLevelLabel,
   fetchPublicStudent,
@@ -61,17 +63,16 @@ export function StudentProfilePage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-      <Card className="overflow-hidden">
-        <div className="h-24 bg-gradient-to-r from-primary to-accent sm:h-28" aria-hidden />
-        <CardContent className="pt-0">
-          <div className="flex flex-wrap items-end gap-4">
-            <Avatar className="size-24 border-4 border-card shadow-lg">
+      <Card className="shadow-sm">
+        <CardContent>
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar className="size-20 ring-1 ring-border">
               {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={user.name} />}
               <AvatarFallback className="bg-secondary text-2xl font-bold text-secondary-foreground">
                 {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>
-            <div className="min-w-0 flex-1 pb-1">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="truncate text-2xl font-bold tracking-tight">{user.name}</h1>
                 <Badge variant="secondary">Student</Badge>
@@ -88,7 +89,7 @@ export function StudentProfilePage() {
               </p>
             </div>
             {isOwnProfile && (
-              <Button asChild variant="outline" className="mb-1">
+              <Button asChild variant="outline">
                 <Link to="/profile">Edit my profile</Link>
               </Button>
             )}
@@ -99,11 +100,8 @@ export function StudentProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           {(profile?.bio || profile?.learning_goals) && (
-            <Card>
-              <CardHeader>
-                <CardTitle>About {user.name.split(" ")[0]}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
+            <SectionCard icon={UserRound} title={`About ${user.name.split(" ")[0]}`}>
+              <div className="space-y-3">
                 {profile?.bio && <p className="leading-relaxed text-muted-foreground">{profile.bio}</p>}
                 {profile?.learning_goals && (
                   <div>
@@ -111,15 +109,12 @@ export function StudentProfilePage() {
                     <p className="mt-1 leading-relaxed text-muted-foreground">{profile.learning_goals}</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </SectionCard>
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Reviews written ({reviews.length})</CardTitle>
-            </CardHeader>
-            <CardContent>
+          <SectionCard icon={MessageSquareText} title={`Reviews written (${reviews.length})`}>
+            <div>
               {reviews.length === 0 ? (
                 <p className="py-4 text-center text-sm text-muted-foreground">
                   No reviews yet — completed sessions will appear here.
@@ -148,16 +143,13 @@ export function StudentProfilePage() {
                   ))}
                 </ul>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </SectionCard>
         </div>
 
-        <aside className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Quick facts</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
+        <aside className="self-start lg:sticky lg:top-24">
+          <SectionCard icon={ClipboardList} title="Quick facts">
+            <div className="space-y-3 text-sm">
               {profile?.current_education_level && (
                 <p>
                   <span className="text-muted-foreground">Study level: </span>
@@ -189,8 +181,8 @@ export function StudentProfilePage() {
                   <span className="size-2 rounded-full bg-primary" aria-hidden /> Occupation ID verified
                 </p>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </SectionCard>
         </aside>
       </div>
     </main>

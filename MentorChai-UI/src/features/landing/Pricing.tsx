@@ -34,8 +34,8 @@ const tiers = [
 
 export function Pricing() {
   return (
-    <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 border-y border-border bg-secondary/40">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+    <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 border-y border-border">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">Pricing</p>
           <h2 id="pricing-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
@@ -46,14 +46,14 @@ export function Pricing() {
           </p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-md gap-6 lg:max-w-none lg:grid-cols-3">
+        <div className="mx-auto mt-12 grid max-w-md gap-6 md:max-w-none md:grid-cols-3 md:gap-4 lg:gap-6">
           {tiers.map((tier) => (
             <Card
               key={tier.name}
               className={
                 tier.featured
-                  ? "relative border-primary shadow-xl shadow-primary/15 md:-translate-y-2"
-                  : "relative"
+                  ? "relative h-full border-primary shadow-none"
+                  : "relative h-full"
               }
             >
               {tier.featured && (
@@ -61,14 +61,14 @@ export function Pricing() {
                   Most popular
                 </Badge>
               )}
-              <CardHeader className="text-center">
+              <CardHeader className="text-center md:px-5 lg:px-6">
                 <CardTitle className="text-lg">{tier.name}</CardTitle>
                 <p className="mt-2">
-                  <span className="text-4xl font-bold text-primary">{tier.price}</span>{" "}
-                  <span className="text-sm text-muted-foreground">{tier.unit}</span>
+                  <span className="text-4xl font-bold text-primary md:text-3xl lg:text-4xl">{tier.price}</span>{" "}
+                  <span className="text-sm text-muted-foreground md:block md:text-xs lg:inline lg:text-sm">{tier.unit}</span>
                 </p>
               </CardHeader>
-              <CardContent>
+              <CardContent className="flex-1 md:px-5 lg:px-6">
                 <ul className="space-y-2.5 text-sm">
                   {tier.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2">
@@ -78,7 +78,7 @@ export function Pricing() {
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="md:px-5 lg:px-6">
                 <Button
                   asChild
                   className={
