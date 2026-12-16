@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ProfileController;
 use App\Http\Controllers\Api\V1\ReviewController;
 use App\Http\Controllers\Api\V1\SessionController;
+use App\Http\Controllers\Api\V1\SocialAuthController;
 use App\Http\Controllers\Api\V1\StudentController;
 use App\Http\Controllers\Api\V1\VideoCallController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,9 @@ Route::prefix('v1')->group(function () {
 
     Route::post('/auth/register', [AuthController::class, 'register'])->name('auth.register');
     Route::post('/auth/login', [AuthController::class, 'login'])->name('auth.login');
+    Route::post('/auth/social/exchange', [SocialAuthController::class, 'exchange'])
+        ->middleware('throttle:10,1')
+        ->name('auth.social.exchange');
 
     Route::get('/mentors', [MentorController::class, 'index'])->name('mentors.index');
     Route::get('/mentors/meta', [MentorController::class, 'meta'])->name('mentors.meta');

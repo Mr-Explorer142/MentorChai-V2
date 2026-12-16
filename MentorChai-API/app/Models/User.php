@@ -28,6 +28,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
     public function mentorProfile(): HasOne
     {
         return $this->hasOne(MentorProfile::class);

@@ -41,7 +41,7 @@ class AuthController extends Controller
         }
 
         $user->load(['mentorProfile', 'studentProfile']);
-        $token = $user->createToken('mentorchai-token')->plainTextToken;
+        $token = $user->createToken('mentorchai-token', ['*'], now()->addDays(30))->plainTextToken;
 
         return response()->json([
             'data' => new UserResource($user),
@@ -54,7 +54,7 @@ class AuthController extends Controller
     {
         $user = User::where('email', $request->validated('email'))->first();
 
-        if (! $user || ! Hash::check($request->validated('password'), $user->password)) {
+        if (! $user || ! $user->password || ! Hash::check($request->validated('password'), $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
@@ -62,7 +62,12 @@ class AuthController extends Controller
 
         $user->update(['last_seen_at' => now()]);
         $user->load(['mentorProfile', 'studentProfile']);
-        $token = $user->createToken('mentorchai-token')->plainTextToken;
+
+        $expiresAt = $request->boolean('remember')
+            ? now()->addDays(30)
+            : now()->addDay();
+
+        $token = $user->createToken('mentorchai-token', ['*'], $expiresAt)->plainTextToken;
 
         return response()->json([
             'data' => new UserResource($user),

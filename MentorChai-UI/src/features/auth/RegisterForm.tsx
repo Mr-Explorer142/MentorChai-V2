@@ -19,6 +19,7 @@ import { getApiErrorMessage } from "@/lib/api-client"
 import { useAuthStore } from "@/stores/auth-store"
 
 import { registerRequest } from "./api"
+import { SocialAuthButtons } from "./SocialAuthButtons"
 import { registerSchema, type RegisterFormValues } from "./schemas"
 
 export function RegisterForm() {
@@ -181,6 +182,8 @@ export function RegisterForm() {
           {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <UserRoundPlus aria-hidden />}
           {isSubmitting ? "Creating account…" : "Create account"}
         </Button>
+
+        <SocialAuthButtons role={role} remember />
 
         <p className="text-center text-sm text-muted-foreground">
           Already have an account?{" "}
