@@ -40,8 +40,11 @@ class BookingController extends Controller
         $durationMinutes = (int) $request->validated('duration_minutes');
         $price = round((float) $profile->hourly_rate * ($durationMinutes / 60), 2);
 
+        $studentNote = trim((string) $request->validated('student_note', ''));
+
         $session = Session::create([
             'title' => $request->validated('topic'),
+            'student_note' => $studentNote !== '' ? $studentNote : null,
             'mentor_id' => $user->id,
             'student_id' => $request->user()->id,
             'scheduled_at' => now(),

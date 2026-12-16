@@ -136,16 +136,25 @@ class PaddlePaymentController extends Controller
         ])->save();
 
         $session->load(['mentor.mentorProfile', 'student.studentProfile']);
-        event(new SessionStatusUpdated($session));
 
         // Only reached on the pending→paid transition (verify + webhook
         // both guard on it), so the mentor is notified exactly once.
-        // A broadcast outage must never fail the payment confirmation
-        // (the database notification row is written before broadcast).
+        // Notify first, then broadcast best-effort — a broadcast outage
+        // must never skip the notification or fail payment confirmation
+        // (the database notification row is written synchronously).
         try {
             $session->mentor?->notify(new SessionPaidNotification($session));
         } catch (\Throwable $exception) {
             Log::error('Failed to notify mentor of paid session.', [
+                'session_id' => $session->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        try {
+            event(new SessionStatusUpdated($session));
+        } catch (\Throwable $exception) {
+            Log::error('Failed to broadcast paid session status.', [
                 'session_id' => $session->id,
                 'error' => $exception->getMessage(),
             ]);

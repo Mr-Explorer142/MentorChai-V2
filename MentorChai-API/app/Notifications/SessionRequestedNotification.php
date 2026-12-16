@@ -48,6 +48,7 @@ class SessionRequestedNotification extends Notification implements ShouldBroadca
             'message' => 'New session request: '.($this->session->student?->name ?? 'A student').' wants a '.$this->session->duration_minutes.' min "'.$this->session->title.'" session.',
             'session_id' => $this->session->id,
             'session_title' => $this->session->title,
+            'student_note' => $this->session->student_note,
             'status' => $this->session->status,
             'payment_status' => $this->session->payment_status,
             'price' => (float) $this->session->price,

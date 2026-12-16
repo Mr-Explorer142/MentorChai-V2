@@ -19,7 +19,11 @@ class ReviewController extends Controller
             abort(403, 'Only the booked student can review this session.');
         }
 
-        if ($session->status !== 'completed') {
+        // Completed, or the student has already left the video call
+        // (post-call review prompt fires on leave; under the
+        // both-leave rule the session flips to completed only once
+        // the mentor leaves too).
+        if ($session->status !== 'completed' && $session->student_left_at === null) {
             throw ValidationException::withMessages(['session' => ['Only completed sessions can be reviewed.']]);
         }
 

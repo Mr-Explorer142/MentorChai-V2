@@ -93,7 +93,7 @@ export function CtaBanner() {
             coffee break.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
               <Link to="/mentors">
                 Find a Mentor <ArrowRight aria-hidden />
               </Link>

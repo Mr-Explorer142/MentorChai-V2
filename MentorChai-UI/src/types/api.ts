@@ -118,6 +118,7 @@ export interface SessionNotificationData {
   message?: string
   session_id?: number
   session_title?: string
+  student_note?: string | null
   status?: SessionStatus
   payment_status?: MentorshipSession["payment_status"]
   price?: number
@@ -156,6 +157,7 @@ export interface MentorshipSession {
   student_id: number | null
   mentor?: User
   student?: User | null
+  student_note?: string | null
   scheduled_at: string
   duration_minutes: number
   status: SessionStatus
@@ -163,6 +165,10 @@ export interface MentorshipSession {
   payment_status?: "pending" | "paid" | "failed" | "cancelled"
   payment_gateway?: "sslcommerz" | "paddle" | null
   paid_at?: string | null
+  video_end_requested_at?: string | null
+  video_end_requested_by?: number | null
+  mentor_left_at?: string | null
+  student_left_at?: string | null
   review?: Review | null
 }
 

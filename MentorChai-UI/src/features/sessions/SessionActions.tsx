@@ -22,7 +22,7 @@ import { formatPrice, formatUsdAmount, getInitials, cn } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 import type { MentorshipSession } from "@/types/api"
 
-import { respondToSession, updateSessionStatus } from "./api"
+import { respondToSession } from "./api"
 
 /**
  * The dedicated action buttons for a session, shared verbatim by the
@@ -43,7 +43,7 @@ export function SessionActions({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [responding, setResponding] = useState<"accept" | "reject" | null>(null)
-  const [joining, setJoining] = useState(false)
+
   const [payDialogOpen, setPayDialogOpen] = useState(false)
 
   const invalidate = () => {
@@ -80,16 +80,11 @@ export function SessionActions({
     }
   }
 
-  async function handleJoin() {
-    setJoining(true)
-    try {
-      await updateSessionStatus(session.id, "live")
-      invalidate()
-      navigate(`/sessions/${session.id}/video`)
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, "Could not join the session. Please try again."))
-      setJoining(false)
-    }
+  function handleJoin() {
+    // No status PATCH here: the video token endpoint flips
+    // scheduled -> live server-side, so joining can't fail (or
+    // resurrect) because of a stray broadcast/status call.
+    navigate(`/sessions/${session.id}/video`)
   }
 
   // Mentor deciding on a fresh request.
@@ -98,7 +93,7 @@ export function SessionActions({
       <div className={cn("flex items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90"
+          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
           disabled={responding !== null}
           onClick={() => void handleRespond("accept")}
         >
@@ -119,7 +114,20 @@ export function SessionActions({
     )
   }
 
-  // Paid session: either side can join right away.
+  // Paid session: either side can join — unless they already left
+  // the call (then they're just waiting for the other side to leave
+  // so the session completes; no Join button resurrection).
+  const ownLeftAt =
+    user.role === "mentor" ? session.mentor_left_at : session.student_left_at
+  if (
+    session.payment_status === "paid" &&
+    (session.status === "scheduled" || session.status === "live") &&
+    ownLeftAt
+  ) {
+    return (
+      <span className="text-xs text-muted-foreground">Waiting for the other participant to leave…</span>
+    )
+  }
   if (
     session.payment_status === "paid" &&
     (session.status === "scheduled" || session.status === "live")
@@ -128,11 +136,10 @@ export function SessionActions({
       <div className={cn("flex items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90"
-          disabled={joining}
-          onClick={() => void handleJoin()}
+          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+          onClick={() => handleJoin()}
         >
-          <Video aria-hidden /> {joining ? "Joining…" : "Join Session"}
+          <Video aria-hidden /> Join Session
         </Button>
       </div>
     )
@@ -155,7 +162,7 @@ export function SessionActions({
       <div className={cn("flex items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90"
+          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
           disabled={paying}
           onClick={() => setPayDialogOpen(true)}
         >

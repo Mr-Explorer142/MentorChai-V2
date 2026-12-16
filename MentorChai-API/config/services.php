@@ -46,6 +46,11 @@ return [
         'exchange_rate_url' => env('FRANKFURTER_RATE_URL', 'https://api.frankfurter.dev/v2/rate/bdt/usd'),
     ],
 
+    'agora' => [
+        'app_id' => env('AGORA_APP_ID'),
+        'app_certificate' => env('AGORA_APP_CERTIFICATE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

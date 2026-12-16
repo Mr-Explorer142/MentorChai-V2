@@ -46,7 +46,7 @@ export function MentorProfilePage() {
           This mentor hasn&apos;t completed verification, so their public profile isn&apos;t live.
           Browse other verified mentors meanwhile.
         </p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
           <Link to="/mentors">Browse mentors</Link>
         </Button>
       </main>
@@ -103,7 +103,7 @@ export function MentorProfilePage() {
                   <Link to="/profile">Edit my profile</Link>
                 </Button>
               ) : user.is_online ? (
-                <Button asChild className="mt-2 bg-accent text-accent-foreground hover:bg-accent/90">
+                <Button asChild className="mt-2 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
                   <Link to={`/mentors/${user.id}/book`} aria-label={`Book a session with ${user.name}`}>
                     Book a session
                   </Link>

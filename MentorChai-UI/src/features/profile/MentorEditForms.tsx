@@ -75,7 +75,7 @@ export function MentorAboutForm({ profile, onChanged }: FormProps) {
         </div>
         <Button
           type="button"
-          className="bg-accent text-accent-foreground hover:bg-accent/90"
+          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
           disabled={busy}
           onClick={() =>
             void runSave(setBusy, () =>
@@ -160,7 +160,7 @@ export function MentorEducationForm({ profile, onChanged }: FormProps) {
           </Button>
           <Button
             type="button"
-            className="bg-accent text-accent-foreground hover:bg-accent/90"
+            className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
             disabled={busy}
             onClick={() =>
               void runSave(setBusy, () =>
@@ -248,7 +248,7 @@ export function MentorWorkForm({ profile, onChanged }: FormProps) {
 
         <Button
           type="button"
-          className="bg-accent text-accent-foreground hover:bg-accent/90"
+          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
           disabled={busy}
           onClick={() =>
             void runSave(setBusy, () =>

@@ -99,7 +99,7 @@ export function Navbar() {
         <div className="flex items-center gap-1.5 sm:gap-2">
           <Button
             asChild
-            className="hidden bg-accent font-semibold text-accent-foreground hover:bg-accent/90 sm:inline-flex"
+            className="hidden bg-accent font-semibold text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300 sm:inline-flex"
           >
             <Link to="/mentors">Find Mentors</Link>
           </Button>
@@ -159,7 +159,7 @@ export function Navbar() {
               <Button asChild variant="ghost" className="hidden text-primary hover:bg-secondary hover:text-secondary-foreground sm:inline-flex">
                 <Link to="/login">Log in</Link>
               </Button>
-              <Button asChild className="bg-primary px-3 text-primary-foreground hover:bg-primary/90 sm:px-4">
+              <Button asChild className="bg-primary px-3 text-primary-foreground hover:bg-primary/90 dark:hover:bg-teal-300 sm:px-4">
                 <Link to="/register">Get Started</Link>
               </Button>
             </>
@@ -191,13 +191,13 @@ export function Navbar() {
                     )}
                   </span>
                 ))}
-                <Button asChild className="mt-3 bg-accent font-semibold text-accent-foreground hover:bg-accent/90">
+                <Button asChild className="mt-3 bg-accent font-semibold text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
                   <Link to="/mentors">Find Mentors</Link>
                 </Button>
                 <div className="mt-4 flex flex-col gap-2 border-t border-border pt-5">
                   {user ? (
                     <>
-                      <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
+                      <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 dark:hover:bg-teal-300">
                         <Link to="/dashboard">Go to Dashboard</Link>
                       </Button>
                       <Button asChild variant="outline">
@@ -209,7 +209,7 @@ export function Navbar() {
                     </>
                   ) : (
                     <>
-                      <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90">
+                      <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 dark:hover:bg-teal-300">
                         <Link to="/register">Get Started</Link>
                       </Button>
                       <Button asChild variant="outline">

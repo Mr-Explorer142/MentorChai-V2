@@ -83,7 +83,7 @@ export function Pricing() {
                   asChild
                   className={
                     tier.featured
-                      ? "w-full bg-accent text-accent-foreground hover:bg-accent/90"
+                      ? "w-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
                       : "w-full"
                   }
                   variant={tier.featured ? "default" : "outline"}

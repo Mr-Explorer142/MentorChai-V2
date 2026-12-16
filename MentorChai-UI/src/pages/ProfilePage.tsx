@@ -93,7 +93,7 @@ export function ProfilePage() {
               <Button
                 type="button"
                 size="icon"
-                className="absolute -bottom-1 -right-1 size-8 rounded-full bg-accent text-accent-foreground hover:bg-accent/90"
+                className="absolute -bottom-1 -right-1 size-8 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
                 aria-label="Upload profile photo"
                 onClick={() => avatarInputRef.current?.click()}
               >
@@ -130,7 +130,7 @@ export function ProfilePage() {
               <Button type="button" variant="outline" onClick={() => navigate("/dashboard")}>
                 Dashboard
               </Button>
-              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90">
+              <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
                 <Link to={publicPath}>
                   <ExternalLink aria-hidden /> View public profile
                 </Link>

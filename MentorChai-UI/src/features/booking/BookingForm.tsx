@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Separator } from "@/components/ui/separator"
 import { educationLevelLabel } from "@/features/profile/api"
 import { getApiErrorMessage } from "@/lib/api-client"
@@ -59,7 +59,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
-    defaultValues: { topic: "", duration_minutes: 60 },
+    defaultValues: { topic: "", duration_minutes: 60, student_note: "" },
   })
 
   const selectedTopic = form.watch("topic")
@@ -192,6 +192,31 @@ export function BookingForm({ mentor }: { mentor: User }) {
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="student_note"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Note for mentor (optional)</FormLabel>
+                  <FormControl>
+                    <textarea
+                      rows={3}
+                      maxLength={1000}
+                      placeholder="Any questions or specific topics you'd like to cover in this session…"
+                      aria-label="Note for mentor (optional)"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    The mentor reads this before accepting or rejecting your request — up to
+                    1000 characters.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <Separator />
 
             <dl className="space-y-1.5 text-sm" aria-live="polite">
@@ -216,7 +241,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
         <Button
           type="submit"
           disabled={isSubmitting || topics.length === 0}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+          className="w-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
         >
           {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
           {isSubmitting ? "Sending request…" : `Request session · ${formatPrice(total)}`}

@@ -14,7 +14,7 @@ export function NotFoundPage() {
       <p className="mt-3 max-w-sm text-muted-foreground">
         The page you&apos;re looking for doesn&apos;t exist — or it was already enjoyed.
       </p>
-      <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+      <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
         <Link to="/">Back to home</Link>
       </Button>
     </main>

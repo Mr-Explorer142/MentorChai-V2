@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { Suspense, lazy, useEffect } from "react"
 import {
   createBrowserRouter,
   Outlet,
@@ -22,7 +22,10 @@ import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProfilePage } from "@/pages/ProfilePage"
 import { RegisterPage } from "@/pages/RegisterPage"
 import { StudentProfilePage } from "@/pages/StudentProfilePage"
-import { VideoSessionPage } from "@/pages/VideoSessionPage"
+// Lazy: keeps the Agora SDK out of the initial bundle.
+const VideoSessionPage = lazy(() =>
+  import("@/pages/VideoSessionPage").then((module) => ({ default: module.VideoSessionPage })),
+)
 
 /**
  * Scroll management for SPA navigation.
@@ -106,7 +109,13 @@ export const router = createBrowserRouter([
         path: "/sessions/:id/video",
         element: (
           <ProtectedRoute>
-            <VideoSessionPage />
+            <Suspense
+              fallback={
+                <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6" aria-label="Loading video call" />
+              }
+            >
+              <VideoSessionPage />
+            </Suspense>
           </ProtectedRoute>
         ),
       },

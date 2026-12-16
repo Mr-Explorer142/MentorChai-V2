@@ -18,6 +18,7 @@ use App\Services\SslCommerzService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SessionController extends Controller
 {
@@ -71,10 +72,30 @@ class SessionController extends Controller
     {
         $this->authorize('update', $session);
 
-        $session->update(['status' => $request->validated('status')]);
+        $newStatus = $request->validated('status');
+
+        // Guard against resurrecting finished sessions (e.g. a stale
+        // Join button PATCHing completed -> live). Terminal states
+        // stay terminal; same-status writes are idempotent no-ops.
+        $allowedTransitions = [
+            'pending_approval' => ['pending_approval', 'scheduled', 'cancelled'],
+            'scheduled' => ['scheduled', 'live', 'completed', 'cancelled'],
+            'live' => ['live', 'completed', 'cancelled'],
+            'completed' => ['completed'],
+            'cancelled' => ['cancelled'],
+            'rejected' => ['rejected'],
+        ];
+
+        abort_unless(
+            in_array($newStatus, $allowedTransitions[$session->status] ?? [], true),
+            409,
+            "A {$session->status} session cannot move to {$newStatus}."
+        );
+
+        $session->update(['status' => $newStatus]);
         $session->load(['mentor.mentorProfile', 'student.studentProfile', 'review']);
 
-        event(new SessionStatusUpdated($session));
+        $this->broadcastStatus($session);
 
         return response()->json(['data' => new SessionResource($session)]);
     }
@@ -98,11 +119,21 @@ class SessionController extends Controller
         $session->update(['status' => $accepted ? 'scheduled' : 'rejected']);
         $session->load(['mentor.mentorProfile', 'student.studentProfile', 'review']);
 
-        event(new SessionStatusUpdated($session));
-
+        // Notify first (database row is written synchronously), then
+        // broadcast best-effort — a broadcast outage must never skip
+        // the notification or fail the mentor's response.
         if ($session->student !== null) {
-            $session->student->notify(new ($accepted ? SessionAcceptedNotification::class : SessionRejectedNotification::class)($session));
+            try {
+                $session->student->notify(new ($accepted ? SessionAcceptedNotification::class : SessionRejectedNotification::class)($session));
+            } catch (\Throwable $exception) {
+                Log::error('Failed to notify student of mentor response.', [
+                    'session_id' => $session->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
         }
+
+        $this->broadcastStatus($session);
 
         return response()->json(['data' => new SessionResource($session)]);
     }
@@ -159,6 +190,23 @@ class SessionController extends Controller
             'payment_url' => $result['payment_url'],
             'tran_id' => $result['tran_id'],
         ]);
+    }
+
+    /**
+     * Best-effort broadcast: log and continue on failure so the
+     * request (and any notification already sent) never fails
+     * because Reverb is unreachable.
+     */
+    private function broadcastStatus(Session $session): void
+    {
+        try {
+            event(new SessionStatusUpdated($session));
+        } catch (\Throwable $exception) {
+            Log::error('Failed to broadcast session status.', [
+                'session_id' => $session->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
     }
 
     public function destroy(Request $request, Session $session): JsonResponse

@@ -18,9 +18,11 @@ export async function initiateBooking(
   mentorId: number,
   values: BookingFormValues,
 ): Promise<{ session: MentorshipSession }> {
+  const note = values.student_note?.trim()
   const { data } = await apiClient.post<BookingResponse>(`/mentors/${mentorId}/book`, {
     topic: values.topic,
     duration_minutes: values.duration_minutes,
+    ...(note ? { student_note: note } : {}),
   })
   return { session: data.data }
 }

@@ -300,7 +300,7 @@ export function DashboardPage() {
                   : "Book a short session with a mentor to get started."}
               </p>
               {!isMentor && (
-                <Button asChild className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90">
+                <Button asChild className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
                   <Link to="/mentors">Browse mentors</Link>
                 </Button>
               )}
@@ -328,8 +328,16 @@ export function DashboardPage() {
                   const when = new Date(session.scheduled_at)
                   return (
                     <TableRow key={session.id}>
-                      <TableCell className="max-w-44">
+                      <TableCell className="max-w-56">
                         <p className="truncate font-medium">{session.title}</p>
+                        {session.student_note && (
+                          <p
+                            className="mt-1 line-clamp-2 text-xs text-muted-foreground italic"
+                            title={session.student_note}
+                          >
+                            &ldquo;{session.student_note}&rdquo;
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         {other ? (
