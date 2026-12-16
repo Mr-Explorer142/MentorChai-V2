@@ -24,6 +24,10 @@ const columns = [
     ],
   },
   {
+    title: "Legal",
+    links: [{ label: "Privacy Policy", href: "/privacy-policy" }],
+  },
+  {
     title: "Account",
     links: [
       { label: "Log in", href: "/login" },
@@ -44,7 +48,7 @@ export function Footer() {
   return (
     <footer className="border-t border-border bg-secondary/40">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <Logo />
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">

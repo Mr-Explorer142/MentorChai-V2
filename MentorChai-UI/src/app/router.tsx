@@ -10,6 +10,7 @@ import { ProtectedRoute } from "@/components/common/ProtectedRoute"
 import { Footer } from "@/components/layout/Footer"
 import { Navbar } from "@/components/layout/Navbar"
 import { AboutPage } from "@/pages/AboutPage"
+import { AuthCallbackPage } from "@/pages/AuthCallbackPage"
 import { BookingPage } from "@/pages/BookingPage"
 import { ContactPage } from "@/pages/ContactPage"
 import { DashboardPage } from "@/pages/DashboardPage"
@@ -21,6 +22,7 @@ import { FeaturesPage } from "@/pages/FeaturesPage"
 import { HowItWorksPage } from "@/pages/HowItWorksPage"
 import { MentorsPage } from "@/pages/MentorsPage"
 import { PricingPage } from "@/pages/PricingPage"
+import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProfilePage } from "@/pages/ProfilePage"
 import { RegisterPage } from "@/pages/RegisterPage"
@@ -98,6 +100,8 @@ export const router = createBrowserRouter([
       { path: "/about", element: <AboutPage /> },
       { path: "/contact-us", element: <ContactPage /> },
       { path: "/faqs", element: <FaqsPage /> },
+      { path: "/privacy-policy", element: <PrivacyPolicyPage /> },
+      { path: "/auth/callback", element: <AuthCallbackPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
       { path: "/mentors", element: <MentorsPage /> },

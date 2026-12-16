@@ -4,6 +4,30 @@ import type { AuthResponse } from "@/types/api"
 export interface LoginPayload {
   email: string
   password: string
+  remember?: boolean
+}
+
+export type SocialProvider = "google" | "github"
+
+function apiBaseUrl(): string {
+  const base = import.meta.env.VITE_API_URL ?? "http://localhost:8000/api/v1"
+  return base.replace(/\/api\/v1\/?$/, "").replace(/\/$/, "")
+}
+
+/** Full-page redirect target for the Laravel Socialite flow on the API origin. */
+export function socialAuthUrl(
+  provider: SocialProvider,
+  options: { role?: "mentor" | "student"; remember?: boolean } = {},
+): string {
+  const params = new URLSearchParams()
+  params.set("role", options.role ?? "student")
+  params.set("remember", options.remember === false ? "0" : "1")
+  return `${apiBaseUrl()}/auth/${provider}/redirect?${params.toString()}`
+}
+
+export async function exchangeSocialCode(code: string): Promise<AuthResponse> {
+  const { data } = await apiClient.post<AuthResponse>("/auth/social/exchange", { code })
+  return data
 }
 
 export interface RegisterPayload {
