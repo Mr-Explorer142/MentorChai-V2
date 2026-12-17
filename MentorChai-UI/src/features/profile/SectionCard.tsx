@@ -19,7 +19,7 @@ export function SectionCard({ icon: Icon, title, description, action, children, 
       <CardHeader className="flex-row items-start gap-3 space-y-0">
         {Icon && (
           <span
-            className="flex size-9 shrink-0 items-center justify-center rounded-md bg-secondary text-primary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"
             aria-hidden
           >
             <Icon className="size-4" aria-hidden />

@@ -56,6 +56,42 @@ class ProfileController extends Controller
         return $this->profileResponse($user);
     }
 
+    public function uploadCover(Request $request, CloudinaryImageService $images): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
+        ]);
+
+        $user = $request->user();
+        $profile = $user->isMentor()
+            ? $user->mentorProfile()->firstOrCreate(['user_id' => $user->id])
+            : $user->studentProfile()->firstOrCreate(['user_id' => $user->id]);
+
+        $uploaded = $images->upload($request->file('file'), "covers/{$user->id}", 1600);
+        $previousPublicId = $profile->cover_public_id;
+
+        $profile->update([
+            'cover_url' => $uploaded['secure_url'],
+            'cover_public_id' => $uploaded['public_id'],
+        ]);
+        $images->delete($previousPublicId);
+
+        return $this->profileResponse($user);
+    }
+
+    public function deleteCover(Request $request, CloudinaryImageService $images): JsonResponse
+    {
+        $user = $request->user();
+        $profile = $user->isMentor() ? $user->mentorProfile : $user->studentProfile;
+
+        if ($profile?->cover_public_id) {
+            $images->delete($profile->cover_public_id);
+            $profile->update(['cover_url' => null, 'cover_public_id' => null]);
+        }
+
+        return $this->profileResponse($user);
+    }
+
     public function uploadDocument(DocumentUploadRequest $request, string $type): JsonResponse
     {
         abort_unless(in_array($type, ['nid', 'occupation'], true), 404);

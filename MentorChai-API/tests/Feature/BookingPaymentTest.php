@@ -99,6 +99,28 @@ class BookingPaymentTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('duration_minutes');
     }
 
+    public function test_mentor_created_session_duration_is_30_to_180_minutes(): void
+    {
+        $payload = fn (int $minutes) => [
+            'title' => 'Manual session',
+            'scheduled_at' => now()->addDay()->toDateTimeString(),
+            'duration_minutes' => $minutes,
+            'price' => 400,
+        ];
+
+        foreach ([15, 45, 240] as $minutes) {
+            $this->actingAs($this->mentor, 'sanctum')
+                ->postJson('/api/v1/sessions', $payload($minutes))
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors('duration_minutes');
+        }
+
+        $this->actingAs($this->mentor, 'sanctum')
+            ->postJson('/api/v1/sessions', $payload(180))
+            ->assertCreated()
+            ->assertJsonPath('data.duration_minutes', 180);
+    }
+
     public function test_mentor_cannot_book_and_guest_cannot_book(): void
     {
         $this->fakeGatewayInitiate();

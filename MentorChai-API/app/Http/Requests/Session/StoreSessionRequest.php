@@ -18,7 +18,7 @@ class StoreSessionRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'student_id' => ['nullable', 'exists:users,id'],
             'scheduled_at' => ['required', 'date'],
-            'duration_minutes' => ['required', 'integer', 'in:15,30,45,60'],
+            'duration_minutes' => ['required', 'integer', 'in:30,60,90,120,150,180'],
             'price' => ['required', 'numeric', 'min:0'],
         ];
     }

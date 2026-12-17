@@ -249,7 +249,7 @@ export function DashboardPage() {
             <Link to={isMentor ? `/mentors/${user.id}` : `/students/${user.id}`}>View public profile</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link to="/profile">Edit profile</Link>
+            <Link to="/profile/edit">Edit profile</Link>
           </Button>
         </div>
       </div>

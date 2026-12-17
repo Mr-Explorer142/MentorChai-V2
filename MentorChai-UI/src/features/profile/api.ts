@@ -85,6 +85,22 @@ export async function uploadAvatar(file: File): Promise<User> {
   return data.data
 }
 
+export async function uploadCover(file: File): Promise<User> {
+  const form = new FormData()
+  form.append("file", file)
+  const { data } = await apiClient.post<{ data: User }>("/profile/cover", form, {
+    headers: { "Content-Type": "multipart/form-data" },
+  })
+  useAuthStore.getState().setUser(data.data)
+  return data.data
+}
+
+export async function deleteCover(): Promise<User> {
+  const { data } = await apiClient.delete<{ data: User }>("/profile/cover")
+  useAuthStore.getState().setUser(data.data)
+  return data.data
+}
+
 export type DocumentType = "nid" | "occupation"
 
 export async function uploadDocument(type: DocumentType, file: File): Promise<User> {

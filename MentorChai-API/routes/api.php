@@ -66,6 +66,8 @@ Route::prefix('v1')->group(function () {
         Route::patch('/profile/mentor', [ProfileController::class, 'updateMentor'])->name('profile.mentor');
         Route::patch('/profile/student', [ProfileController::class, 'updateStudent'])->name('profile.student');
         Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar');
+        Route::post('/profile/cover', [ProfileController::class, 'uploadCover'])->name('profile.cover.store');
+        Route::delete('/profile/cover', [ProfileController::class, 'deleteCover'])->name('profile.cover.destroy');
         Route::post('/profile/documents/{type}', [ProfileController::class, 'uploadDocument'])->name('profile.documents.store');
         Route::get('/profile/documents/{type}', [ProfileController::class, 'showDocument'])->name('profile.documents.show');
         Route::delete('/profile/documents/{type}', [ProfileController::class, 'deleteDocument'])->name('profile.documents.destroy');

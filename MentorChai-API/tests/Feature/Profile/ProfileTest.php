@@ -206,6 +206,42 @@ class ProfileTest extends TestCase
         $this->assertSame(['avatars/old'], $deleted);
     }
 
+    public function test_cover_upload_stores_cloudinary_url_and_public_id_and_delete_clears_it(): void
+    {
+        $mentor = $this->makeMentor(verified: false, complete: false);
+        $mentor->mentorProfile->update([
+            'cover_url' => 'https://res.cloudinary.com/demo/image/upload/v1/covers/old.jpg',
+            'cover_public_id' => 'covers/old',
+        ]);
+
+        $deleted = [];
+        $this->mock(CloudinaryImageService::class, function ($mock) use (&$deleted) {
+            $mock->shouldReceive('upload')->once()
+                ->with(Mockery::type(UploadedFile::class), Mockery::pattern('/^covers\/\d+$/'), 1600)
+                ->andReturn(['public_id' => 'covers/new', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/v2/covers/new.jpg']);
+            $mock->shouldReceive('delete')->andReturnUsing(function ($publicId) use (&$deleted) {
+                $deleted[] = $publicId;
+            });
+        });
+
+        $this->actingAs($mentor, 'sanctum')
+            ->post('/api/v1/profile/cover', ['file' => $this->makeJpegUpload('cover.jpg')], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.mentor_profile.cover_url', 'https://res.cloudinary.com/demo/image/upload/v2/covers/new.jpg')
+            ->assertJsonMissingPath('data.mentor_profile.cover_public_id');
+
+        $this->assertSame('covers/new', $mentor->mentorProfile->fresh()->cover_public_id);
+        $this->assertSame(['covers/old'], $deleted);
+
+        $this->actingAs($mentor, 'sanctum')
+            ->deleteJson('/api/v1/profile/cover')
+            ->assertOk()
+            ->assertJsonPath('data.mentor_profile.cover_url', null);
+
+        $this->assertSame(['covers/old', 'covers/new'], $deleted);
+        $this->assertNull($mentor->mentorProfile->fresh()->cover_public_id);
+    }
+
     public function test_achievement_image_upload_replace_and_delete_use_cloudinary(): void
     {
         $mentor = $this->makeMentor(verified: false, complete: false);

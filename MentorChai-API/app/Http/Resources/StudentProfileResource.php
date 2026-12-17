@@ -16,6 +16,7 @@ class StudentProfileResource extends JsonResource
             'bio' => $this->bio,
             'learning_goals' => $this->learning_goals,
             'avatar_url' => $this->avatar_url,
+            'cover_url' => $this->cover_url,
             'current_education_level' => $this->current_education_level,
             'institution_name' => $this->institution_name,
             'occupation_type' => $this->occupation_type,

@@ -25,6 +25,7 @@ import { PricingPage } from "@/pages/PricingPage"
 import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProfilePage } from "@/pages/ProfilePage"
+import { ProfileEditPage } from "@/pages/ProfileEditPage"
 import { RegisterPage } from "@/pages/RegisterPage"
 import { VerifyEmailPage } from "@/pages/VerifyEmailPage"
 import { StudentProfilePage } from "@/pages/StudentProfilePage"
@@ -136,6 +137,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <ProfilePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: "/profile/edit",
+        element: (
+          <ProtectedRoute>
+            <ProfileEditPage />
           </ProtectedRoute>
         ),
       },

@@ -18,7 +18,7 @@ const steps: Step[] = [
     icon: CalendarCheck2,
     title: "Book a short session",
     description:
-      "Choose a 15–60 minute slot that fits your schedule and pay per session. No subscription needed.",
+      "Choose a 30-minute to 3-hour slot that fits your schedule and pay per session. No subscription needed.",
   },
   {
     icon: MessagesSquare,

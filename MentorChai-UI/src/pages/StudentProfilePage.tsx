@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query"
-import { ClipboardList, MessageSquareText, UserRound } from "lucide-react"
+import { BookOpenCheck, Briefcase, CalendarDays, GraduationCap, Library, MessageSquareText, Pencil, Target, UserRound } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AvatarUploadButton } from "@/features/profile/AvatarUploadButton"
+import { CoverPhotoControls } from "@/features/profile/CoverPhotoControls"
 import { StarRow } from "@/features/profile/PublicSections"
 import { PresenceDot } from "@/features/profile/ProfileBadges"
+import { ProfileHeader } from "@/features/profile/ProfileHeader"
+import { QuickFacts } from "@/features/profile/QuickFacts"
 import { SectionCard } from "@/features/profile/SectionCard"
 import {
   educationLevelLabel,
@@ -16,7 +18,6 @@ import {
   fetchStudentReviews,
   occupationLabel,
 } from "@/features/profile/api"
-import { getInitials } from "@/lib/utils"
 import { useAuthStore } from "@/stores/auth-store"
 
 export function StudentProfilePage() {
@@ -37,8 +38,8 @@ export function StudentProfilePage() {
 
   if (studentQuery.isLoading) {
     return (
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6" aria-label="Loading profile">
-        <Skeleton className="h-48 w-full" />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8" aria-label="Loading profile">
+        <Skeleton className="h-52 w-full" />
         <Skeleton className="mt-6 h-64 w-full" />
       </main>
     )
@@ -49,7 +50,7 @@ export function StudentProfilePage() {
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 py-24 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Student not found</h1>
         <p className="mt-3 text-muted-foreground">This profile doesn&apos;t exist or isn&apos;t public.</p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+        <Button asChild className="mt-8">
           <Link to="/mentors">Browse mentors</Link>
         </Button>
       </main>
@@ -62,51 +63,83 @@ export function StudentProfilePage() {
   const reviews = reviewsQuery.data ?? []
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-      <Card className="shadow-sm">
-        <CardContent>
-          <div className="flex flex-wrap items-center gap-4">
-            <Avatar className="size-20 ring-1 ring-border">
-              {profile?.avatar_url && <AvatarImage src={profile.avatar_url} alt={user.name} />}
-              <AvatarFallback className="bg-secondary text-2xl font-bold text-secondary-foreground">
-                {getInitials(user.name)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="truncate text-2xl font-bold tracking-tight">{user.name}</h1>
-                <Badge variant="secondary">Student</Badge>
-                <PresenceDot isOnline={user.is_online} />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {profile?.institution_name
-                  ? `${educationLevelLabel(profile.current_education_level)} · ${profile.institution_name}`
-                  : "MentorChai student"}
-              </p>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {stats.sessions_completed} sessions completed · member since{" "}
-                {user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "—"}
-              </p>
+    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
+      <ProfileHeader
+        name={user.name}
+        avatarUrl={profile?.avatar_url}
+        coverUrl={profile?.cover_url}
+        coverActions={
+          isOwnProfile ? (
+            <CoverPhotoControls
+              hasCover={Boolean(profile?.cover_url)}
+              onChanged={() => void studentQuery.refetch()}
+            />
+          ) : undefined
+        }
+        fallbackClassName="bg-secondary text-secondary-foreground"
+        avatarOverlay={isOwnProfile ? <AvatarUploadButton /> : undefined}
+        badges={
+          <>
+            <Badge variant="secondary">Student</Badge>
+            <PresenceDot isOnline={user.is_online} />
+          </>
+        }
+        headline={
+          <p className="mt-1 text-sm text-muted-foreground">
+            {profile?.institution_name
+              ? `${educationLevelLabel(profile.current_education_level)} · ${profile.institution_name}`
+              : "MentorChai student"}
+          </p>
+        }
+        actions={
+          isOwnProfile ? (
+            <Button asChild>
+              <Link to="/profile/edit">
+                <Pencil aria-hidden /> Edit profile
+              </Link>
+            </Button>
+          ) : undefined
+        }
+        footer={
+          <dl className="mt-5 grid grid-cols-3 gap-3 border-t border-border pt-4">
+            <div className="rounded-xl bg-secondary/60 px-3 py-2.5">
+              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                Sessions completed
+              </dt>
+              <dd className="mt-0.5 font-semibold">{stats.sessions_completed}</dd>
             </div>
-            {isOwnProfile && (
-              <Button asChild variant="outline">
-                <Link to="/profile">Edit my profile</Link>
-              </Button>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+            <div className="rounded-xl bg-secondary/60 px-3 py-2.5">
+              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                Sessions booked
+              </dt>
+              <dd className="mt-0.5 font-semibold">{stats.sessions_booked}</dd>
+            </div>
+            <div className="rounded-xl bg-secondary/60 px-3 py-2.5">
+              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                Member since
+              </dt>
+              <dd className="mt-0.5 truncate font-semibold">
+                {user.created_at
+                  ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })
+                  : "—"}
+              </dd>
+            </div>
+          </dl>
+        }
+      />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           {(profile?.bio || profile?.learning_goals) && (
             <SectionCard icon={UserRound} title={`About ${user.name.split(" ")[0]}`}>
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {profile?.bio && <p className="leading-relaxed text-muted-foreground">{profile.bio}</p>}
                 {profile?.learning_goals && (
-                  <div>
-                    <p className="text-sm font-semibold text-primary">Learning goals</p>
-                    <p className="mt-1 leading-relaxed text-muted-foreground">{profile.learning_goals}</p>
+                  <div className="rounded-xl bg-secondary/60 p-4">
+                    <p className="flex items-center gap-2 text-sm font-semibold text-primary">
+                      <Target className="size-4" aria-hidden /> Learning goals
+                    </p>
+                    <p className="mt-1.5 leading-relaxed text-muted-foreground">{profile.learning_goals}</p>
                   </div>
                 )}
               </div>
@@ -147,42 +180,55 @@ export function StudentProfilePage() {
           </SectionCard>
         </div>
 
-        <aside className="self-start lg:sticky lg:top-24">
-          <SectionCard icon={ClipboardList} title="Quick facts">
-            <div className="space-y-3 text-sm">
-              {profile?.current_education_level && (
-                <p>
-                  <span className="text-muted-foreground">Study level: </span>
-                  {educationLevelLabel(profile.current_education_level)}
-                </p>
-              )}
-              {profile?.institution_name && (
-                <p>
-                  <span className="text-muted-foreground">Institution: </span>
-                  {profile.institution_name}
-                </p>
-              )}
-              {profile?.occupation_type && (
-                <p>
-                  <span className="text-muted-foreground">Occupation: </span>
-                  {occupationLabel(profile.occupation_type)}
-                  {profile.occupation_detail && (
-                    <span className="block text-muted-foreground">{profile.occupation_detail}</span>
-                  )}
-                </p>
-              )}
-              {profile?.has_nid_photo && (
-                <p className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-primary" aria-hidden /> NID verified
-                </p>
-              )}
-              {profile?.has_occupation_proof && (
-                <p className="flex items-center gap-2">
-                  <span className="size-2 rounded-full bg-primary" aria-hidden /> Occupation ID verified
-                </p>
-              )}
-            </div>
-          </SectionCard>
+        <aside className="lg:sticky lg:top-24">
+          <QuickFacts
+            hasNidPhoto={profile?.has_nid_photo}
+            hasOccupationProof={profile?.has_occupation_proof}
+            items={[
+              ...(profile?.current_education_level
+                ? [
+                    {
+                      icon: GraduationCap,
+                      label: "Study level",
+                      value: educationLevelLabel(profile.current_education_level),
+                    },
+                  ]
+                : []),
+              ...(profile?.institution_name
+                ? [{ icon: Library, label: "Institution", value: profile.institution_name }]
+                : []),
+              ...(profile?.occupation_type
+                ? [
+                    {
+                      icon: Briefcase,
+                      label: "Occupation",
+                      value: (
+                        <>
+                          {occupationLabel(profile.occupation_type)}
+                          {profile.occupation_detail ? (
+                            <span className="block font-normal text-muted-foreground">
+                              {profile.occupation_detail}
+                            </span>
+                          ) : null}
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+              {
+                icon: BookOpenCheck,
+                label: "Sessions completed",
+                value: `${stats.sessions_completed} ${stats.sessions_completed === 1 ? "session" : "sessions"}`,
+              },
+              {
+                icon: CalendarDays,
+                label: "Member since",
+                value: user.created_at
+                  ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" })
+                  : "—",
+              },
+            ]}
+          />
         </aside>
       </div>
     </main>

@@ -150,7 +150,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   --animate-fade-up: fade-up 0.7s ease-out both;
-  --animate-float: float 7s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
 }
 
@@ -255,6 +255,16 @@
     color-mix(in srgb, var(--primary) 32%, transparent),
     transparent
   );
+}
+
+/* Dot pattern (not a color fill) for hero decoration — token-driven, flat. */
+@utility hero-dot-grid {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 40%, transparent) 1.5px,
+    transparent 1.7px
+  );
+  background-size: 14px 14px;
 }
 
 @utility hero-blob-amber {

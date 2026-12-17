@@ -41,6 +41,7 @@ export interface MentorProfile {
   expertise: string[]
   hourly_rate: number
   avatar_url: string | null
+  cover_url: string | null
   rating: number
   reviews_count?: number
   highest_education_level: EducationLevel | null
@@ -65,6 +66,7 @@ export interface StudentProfile {
   bio: string | null
   learning_goals: string | null
   avatar_url: string | null
+  cover_url: string | null
   current_education_level: EducationLevel | null
   institution_name: string | null
   occupation_type: OccupationType | null

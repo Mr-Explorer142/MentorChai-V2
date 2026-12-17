@@ -22,7 +22,7 @@ const testimonials = [
   },
   {
     quote:
-      "150 taka for 15 minutes of unstuck. Cheaper than the cha I drank while being confused for a week.",
+      "150 taka for 30 minutes of unstuck. Cheaper than the cha I drank while being confused for a week.",
     name: "Farhana Ahmed",
     role: "Student · Sylhet",
   },

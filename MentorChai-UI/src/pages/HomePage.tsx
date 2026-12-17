@@ -1,6 +1,6 @@
 import { FeaturedMentors } from "@/features/landing/FeaturedMentors"
 import { Features } from "@/features/landing/Features"
-import { Hero } from "@/features/landing/Hero"
+import { Hero } from "@/features/landing/hero/Hero"
 import { HowItWorks } from "@/features/landing/HowItWorks"
 import { Pricing } from "@/features/landing/Pricing"
 import { Stats } from "@/features/landing/Stats"

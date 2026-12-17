@@ -21,6 +21,7 @@ class MentorProfileResource extends JsonResource
             'expertise' => $this->expertise ?? [],
             'hourly_rate' => (float) $this->hourly_rate,
             'avatar_url' => $this->avatar_url,
+            'cover_url' => $this->cover_url,
             'rating' => (float) $this->rating_cache,
             'reviews_count' => $this->whenCounted('reviews'),
             'highest_education_level' => $this->highest_education_level,

@@ -27,7 +27,7 @@ const features: Feature[] = [
     icon: Clock3,
     title: "Short, flexible slots",
     description:
-      "15, 30, 45 or 60 minutes. Grab a quick answer on your lunch break instead of committing to a long course.",
+      "30 minutes to 3 hours, in 30-minute steps. Grab a quick answer on your lunch break instead of committing to a long course.",
   },
   {
     icon: Wallet,
