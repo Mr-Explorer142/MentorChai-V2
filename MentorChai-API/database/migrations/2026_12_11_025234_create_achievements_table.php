@@ -13,7 +13,8 @@ return new class extends Migration
             $table->foreignId('mentor_profile_id')->constrained()->cascadeOnDelete();
             $table->string('title');
             $table->text('description')->nullable();
-            $table->string('image_path')->nullable();
+            $table->text('image_url')->nullable();
+            $table->string('image_public_id')->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
         });

@@ -20,7 +20,7 @@ class MentorProfile extends Model
     public const OCCUPATIONS = ['student', 'teacher', 'job_holder', 'freelancer', 'business', 'other'];
 
     protected $fillable = [
-        'user_id', 'headline', 'bio', 'expertise', 'hourly_rate', 'avatar_url', 'rating_cache',
+        'user_id', 'headline', 'bio', 'expertise', 'hourly_rate', 'avatar_url', 'avatar_public_id', 'rating_cache',
         'highest_education_level', 'education_history',
         'preferred_working_hours_from', 'preferred_working_hours_to', 'working_days',
         'occupation_type', 'occupation_detail', 'occupation_proof_path', 'nid_photo_path',
