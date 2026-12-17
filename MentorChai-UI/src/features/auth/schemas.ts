@@ -35,3 +35,11 @@ export const registerSchema = z
   })
 
 export type RegisterFormValues = z.infer<typeof registerSchema>
+
+export const verifyEmailSchema = z.object({
+  code: z
+    .string()
+    .regex(/^\d{6}$/, "Please enter the 6-digit code from your email"),
+})
+
+export type VerifyEmailFormValues = z.infer<typeof verifyEmailSchema>

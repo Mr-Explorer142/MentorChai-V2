@@ -26,6 +26,7 @@ import { PrivacyPolicyPage } from "@/pages/PrivacyPolicyPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { ProfilePage } from "@/pages/ProfilePage"
 import { RegisterPage } from "@/pages/RegisterPage"
+import { VerifyEmailPage } from "@/pages/VerifyEmailPage"
 import { StudentProfilePage } from "@/pages/StudentProfilePage"
 // Lazy: keeps the Agora SDK out of the initial bundle.
 const VideoSessionPage = lazy(() =>
@@ -104,6 +105,7 @@ export const router = createBrowserRouter([
       { path: "/auth/callback", element: <AuthCallbackPage /> },
       { path: "/login", element: <LoginPage /> },
       { path: "/register", element: <RegisterPage /> },
+      { path: "/verify-email", element: <VerifyEmailPage /> },
       { path: "/mentors", element: <MentorsPage /> },
       { path: "/mentors/:id", element: <MentorProfilePage /> },
       {

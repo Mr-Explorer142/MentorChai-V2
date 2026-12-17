@@ -78,6 +78,8 @@ export interface User {
   name: string
   email: string
   role: UserRole
+  email_verified?: boolean
+  email_verified_at?: string | null
   is_online: boolean
   last_seen_at?: string | null
   mentor_profile?: MentorProfile | null
@@ -176,6 +178,13 @@ export interface AuthResponse {
   data: User
   token: string
   token_type: string
+  needs_email_verification?: boolean
+}
+
+export interface VerifyEmailResponse {
+  message: string
+  data: User
+  needs_email_verification: boolean
 }
 
 export interface PaginatedResponse<T> {

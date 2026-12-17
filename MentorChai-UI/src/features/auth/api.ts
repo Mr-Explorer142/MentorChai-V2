@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api-client"
-import type { AuthResponse } from "@/types/api"
+import type { AuthResponse, VerifyEmailResponse } from "@/types/api"
 
 export interface LoginPayload {
   email: string
@@ -47,6 +47,16 @@ export async function loginRequest(payload: LoginPayload): Promise<AuthResponse>
 
 export async function registerRequest(payload: RegisterPayload): Promise<AuthResponse> {
   const { data } = await apiClient.post<AuthResponse>("/auth/register", payload)
+  return data
+}
+
+export async function verifyEmailRequest(code: string): Promise<VerifyEmailResponse> {
+  const { data } = await apiClient.post<VerifyEmailResponse>("/auth/verify-email", { code })
+  return data
+}
+
+export async function resendVerificationRequest(): Promise<{ message: string }> {
+  const { data } = await apiClient.post<{ message: string }>("/auth/resend-verification")
   return data
 }
 

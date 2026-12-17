@@ -46,9 +46,20 @@ Route::prefix('v1')->group(function () {
     Route::get('/students/{user}', [StudentController::class, 'show'])->name('students.show');
     Route::get('/students/{user}/reviews', [StudentController::class, 'reviews'])->name('students.reviews');
 
+    // Reachable with a limited token before email verification.
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/auth/me', [AuthController::class, 'me'])->name('auth.me');
+        Route::post('/auth/verify-email', [AuthController::class, 'verifyEmail'])
+            ->middleware('throttle:6,1')
+            ->name('auth.verify-email');
+        Route::post('/auth/resend-verification', [AuthController::class, 'resendVerification'])
+            ->middleware('throttle:5,1')
+            ->name('auth.resend-verification');
+    });
+
+    // Core features require a verified email.
+    Route::middleware(['auth:sanctum', 'verified'])->group(function () {
         Route::post('/auth/presence', [AuthController::class, 'presence'])->name('auth.presence');
         Route::get('/auth/stats', DashboardStatsController::class)->name('auth.stats');
 

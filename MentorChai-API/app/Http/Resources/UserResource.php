@@ -15,6 +15,8 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            'email_verified' => $this->hasVerifiedEmail(),
+            'email_verified_at' => $this->email_verified_at?->toIso8601String(),
             'is_online' => $this->is_online,
             'last_seen_at' => $this->last_seen_at?->toIso8601String(),
             'mentor_profile' => new MentorProfileResource($this->whenLoaded('mentorProfile')),

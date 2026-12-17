@@ -57,6 +57,11 @@ export function RegisterForm() {
             : undefined,
       })
       setSession(result.data, result.token)
+      if (result.needs_email_verification) {
+        toast.success("Account created — check your email for the verification code.")
+        navigate("/verify-email", { replace: true })
+        return
+      }
       toast.success("Account created — welcome to MentorChai!")
       navigate("/dashboard", { replace: true })
     } catch (error) {
