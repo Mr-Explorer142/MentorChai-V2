@@ -7,10 +7,10 @@ use App\Http\Requests\Profile\DocumentUploadRequest;
 use App\Http\Requests\Profile\UpdateMentorProfileRequest;
 use App\Http\Requests\Profile\UpdateStudentProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Services\CloudinaryImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ProfileController extends Controller
 {
@@ -33,21 +33,25 @@ class ProfileController extends Controller
         return $this->profileResponse($user);
     }
 
-    public function uploadAvatar(Request $request): JsonResponse
+    public function uploadAvatar(Request $request, CloudinaryImageService $images): JsonResponse
     {
         $request->validate([
             'file' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         $user = $request->user();
-        $path = $request->file('file')->store("avatars/{$user->id}", 'public');
-        $url = Storage::disk('public')->url($path);
+        $profile = $user->isMentor()
+            ? $user->mentorProfile()->firstOrCreate(['user_id' => $user->id])
+            : $user->studentProfile()->firstOrCreate(['user_id' => $user->id]);
 
-        if ($user->isMentor()) {
-            $user->mentorProfile()->firstOrCreate(['user_id' => $user->id])->update(['avatar_url' => $url]);
-        } else {
-            $user->studentProfile()->firstOrCreate(['user_id' => $user->id])->update(['avatar_url' => $url]);
-        }
+        $uploaded = $images->upload($request->file('file'), "avatars/{$user->id}", 512);
+        $previousPublicId = $profile->avatar_public_id;
+
+        $profile->update([
+            'avatar_url' => $uploaded['secure_url'],
+            'avatar_public_id' => $uploaded['public_id'],
+        ]);
+        $images->delete($previousPublicId);
 
         return $this->profileResponse($user);
     }
@@ -62,12 +66,14 @@ class ProfileController extends Controller
             : $user->studentProfile()->firstOrCreate(['user_id' => $user->id]);
 
         $column = $type === 'nid' ? 'nid_photo_path' : 'occupation_proof_path';
-        if ($profile->{$column}) {
-            Storage::disk('local')->delete($profile->{$column});
-        }
+        $previousPath = $profile->{$column};
 
-        $path = $request->file('file')->store("documents/{$type}/{$user->id}", 'local');
+        $path = $request->file('file')->store("documents/{$type}/{$user->id}", 'r2');
         $profile->update([$column => $path]);
+
+        if ($previousPath) {
+            Storage::disk('r2')->delete($previousPath);
+        }
 
         if ($user->isMentor()) {
             $profile->recomputeCompletion();
@@ -76,7 +82,7 @@ class ProfileController extends Controller
         return $this->profileResponse($user);
     }
 
-    public function showDocument(Request $request, string $type): StreamedResponse
+    public function showDocument(Request $request, string $type): JsonResponse
     {
         abort_unless(in_array($type, ['nid', 'occupation'], true), 404);
 
@@ -85,10 +91,15 @@ class ProfileController extends Controller
         $column = $type === 'nid' ? 'nid_photo_path' : 'occupation_proof_path';
         $path = $profile?->{$column};
 
-        abort_unless($path && Storage::disk('local')->exists($path), 404);
+        abort_unless($path && Storage::disk('r2')->exists($path), 404);
 
-        return Storage::disk('local')->response($path, basename($path), [
-            'Content-Disposition' => 'inline',
+        $expiresAt = now()->addMinutes(15);
+
+        return response()->json([
+            'data' => [
+                'url' => Storage::disk('r2')->temporaryUrl($path, $expiresAt),
+                'expires_at' => $expiresAt->toISOString(),
+            ],
         ]);
     }
 
@@ -101,7 +112,7 @@ class ProfileController extends Controller
         $column = $type === 'nid' ? 'nid_photo_path' : 'occupation_proof_path';
 
         if ($profile?->{$column}) {
-            Storage::disk('local')->delete($profile->{$column});
+            Storage::disk('r2')->delete($profile->{$column});
             $profile->update([$column => null]);
             if ($user->isMentor()) {
                 $profile->recomputeCompletion();

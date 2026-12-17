@@ -6,9 +6,11 @@ use App\Models\Achievement;
 use App\Models\MentorProfile;
 use App\Models\Session;
 use App\Models\User;
+use App\Services\CloudinaryImageService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Mockery;
 use Tests\TestCase;
 
 class ProfileTest extends TestCase
@@ -126,7 +128,7 @@ class ProfileTest extends TestCase
 
     public function test_updating_mentor_profile_recalculates_completion(): void
     {
-        Storage::fake('local');
+        Storage::fake('r2');
 
         $mentor = $this->makeMentor(verified: false, complete: false);
 
@@ -158,8 +160,7 @@ class ProfileTest extends TestCase
 
     public function test_document_upload_is_private_and_never_exposed_publicly(): void
     {
-        Storage::fake('local');
-        Storage::fake('public');
+        Storage::fake('r2');
 
         $mentor = $this->makeMentor(verified: true, complete: true);
 
@@ -174,6 +175,128 @@ class ProfileTest extends TestCase
         $this->getJson('/api/v1/mentors')
             ->assertOk()
             ->assertDontSee('documents/nid', false);
+    }
+
+    public function test_avatar_upload_stores_cloudinary_url_and_public_id_and_deletes_previous(): void
+    {
+        $mentor = $this->makeMentor(verified: false, complete: false);
+        $mentor->mentorProfile->update([
+            'avatar_url' => 'https://res.cloudinary.com/demo/image/upload/v1/avatars/old.jpg',
+            'avatar_public_id' => 'avatars/old',
+        ]);
+
+        $deleted = [];
+        $this->mock(CloudinaryImageService::class, function ($mock) use (&$deleted) {
+            $mock->shouldReceive('upload')->once()
+                ->with(Mockery::type(UploadedFile::class), Mockery::pattern('/^avatars\/\d+$/'), 512)
+                ->andReturn(['public_id' => 'avatars/new', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/v2/avatars/new.jpg']);
+            $mock->shouldReceive('delete')->once()->with('avatars/old')
+                ->andReturnUsing(function ($publicId) use (&$deleted) {
+                    $deleted[] = $publicId;
+                });
+        });
+
+        $this->actingAs($mentor, 'sanctum')
+            ->post('/api/v1/profile/avatar', ['file' => $this->makeJpegUpload('avatar.jpg')], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.mentor_profile.avatar_url', 'https://res.cloudinary.com/demo/image/upload/v2/avatars/new.jpg')
+            ->assertJsonMissingPath('data.mentor_profile.avatar_public_id');
+
+        $this->assertSame('avatars/new', $mentor->mentorProfile->fresh()->avatar_public_id);
+        $this->assertSame(['avatars/old'], $deleted);
+    }
+
+    public function test_achievement_image_upload_replace_and_delete_use_cloudinary(): void
+    {
+        $mentor = $this->makeMentor(verified: false, complete: false);
+        $profile = $mentor->mentorProfile;
+        $deleted = [];
+        $uploads = [
+            ['public_id' => 'achievements/first', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/v1/achievements/first.jpg'],
+            ['public_id' => 'achievements/second', 'secure_url' => 'https://res.cloudinary.com/demo/image/upload/v2/achievements/second.jpg'],
+        ];
+
+        $this->mock(CloudinaryImageService::class, function ($mock) use (&$deleted, &$uploads) {
+            $mock->shouldReceive('upload')->twice()
+                ->with(Mockery::type(UploadedFile::class), Mockery::pattern('/^achievements\/\d+$/'), Mockery::any())
+                ->andReturnUsing(function () use (&$uploads) {
+                    return array_shift($uploads);
+                });
+            $mock->shouldReceive('delete')->with(Mockery::any())
+                ->andReturnUsing(function ($publicId) use (&$deleted) {
+                    $deleted[] = $publicId;
+                });
+        });
+
+        $created = $this->actingAs($mentor, 'sanctum')
+            ->post('/api/v1/achievements', [
+                'title' => 'Best Mentor',
+                'image' => $this->makeJpegUpload('award.jpg'),
+            ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.image_url', 'https://res.cloudinary.com/demo/image/upload/v1/achievements/first.jpg')
+            ->assertJsonMissingPath('data.image_public_id');
+
+        $achievementId = $created->json('data.id');
+        $this->assertDatabaseHas('achievements', ['id' => $achievementId, 'image_public_id' => 'achievements/first']);
+
+        $this->actingAs($mentor, 'sanctum')
+            ->post("/api/v1/achievements/{$achievementId}", [
+                '_method' => 'PUT',
+                'title' => 'Best Mentor',
+                'image' => $this->makeJpegUpload('award2.jpg'),
+            ], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.image_url', 'https://res.cloudinary.com/demo/image/upload/v2/achievements/second.jpg');
+
+        $this->actingAs($mentor, 'sanctum')
+            ->deleteJson("/api/v1/achievements/{$achievementId}")
+            ->assertOk();
+
+        $this->assertSame(['achievements/first', 'achievements/second'], $deleted);
+        $this->assertDatabaseMissing('achievements', ['id' => $achievementId]);
+        $this->assertNotNull($profile->fresh());
+    }
+
+    public function test_document_upload_preview_and_delete_use_r2_disk(): void
+    {
+        Storage::fake('r2');
+
+        $mentor = $this->makeMentor(verified: false, complete: false);
+
+        $this->actingAs($mentor, 'sanctum')
+            ->post('/api/v1/profile/documents/nid', ['file' => $this->makeJpegUpload('nid.jpg')], ['Accept' => 'application/json'])
+            ->assertOk();
+
+        $path = $mentor->mentorProfile->fresh()->nid_photo_path;
+        $this->assertNotEmpty($path);
+        Storage::disk('r2')->assertExists($path);
+
+        $preview = $this->actingAs($mentor, 'sanctum')
+            ->getJson('/api/v1/profile/documents/nid')
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['url', 'expires_at']]);
+        $this->assertNotEmpty($preview->json('data.url'));
+        $this->assertTrue(now()->parse($preview->json('data.expires_at'))->isFuture());
+
+        // Another user has no document of their own to preview.
+        $other = $this->makeMentor(verified: false, complete: false);
+        $this->actingAs($other, 'sanctum')
+            ->getJson('/api/v1/profile/documents/nid')
+            ->assertNotFound();
+
+        // Replacing the document deletes the previous R2 object.
+        $this->actingAs($mentor, 'sanctum')
+            ->post('/api/v1/profile/documents/nid', ['file' => $this->makeJpegUpload('nid2.jpg')], ['Accept' => 'application/json'])
+            ->assertOk();
+        Storage::disk('r2')->assertMissing($path);
+
+        $newPath = $mentor->mentorProfile->fresh()->nid_photo_path;
+        $this->actingAs($mentor, 'sanctum')
+            ->deleteJson('/api/v1/profile/documents/nid')
+            ->assertOk()
+            ->assertJsonPath('data.mentor_profile.has_nid_photo', false);
+        Storage::disk('r2')->assertMissing($newPath);
     }
 
     public function test_achievements_are_owner_only(): void

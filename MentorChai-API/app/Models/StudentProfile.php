@@ -13,7 +13,7 @@ class StudentProfile extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id', 'bio', 'learning_goals', 'avatar_url',
+        'user_id', 'bio', 'learning_goals', 'avatar_url', 'avatar_public_id',
         'current_education_level', 'institution_name',
         'occupation_type', 'occupation_detail', 'occupation_proof_path', 'nid_photo_path',
     ];

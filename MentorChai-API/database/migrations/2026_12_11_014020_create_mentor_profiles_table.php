@@ -15,7 +15,8 @@ return new class extends Migration
             $table->text('bio')->nullable();
             $table->json('expertise')->nullable();
             $table->decimal('hourly_rate', 8, 2)->default(0);
-            $table->string('avatar_url')->nullable();
+            $table->text('avatar_url')->nullable();
+            $table->string('avatar_public_id')->nullable();
             $table->decimal('rating_cache', 3, 2)->default(0);
             $table->timestamps();
         });

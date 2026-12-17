@@ -8,11 +8,13 @@
     "require": {
         "php": "^8.3",
         "boogiefromzk/agora-token": "^1.0",
+        "cloudinary/cloudinary_php": "^3.3",
         "laravel/framework": "^13.17",
         "laravel/reverb": "^1.15",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.33",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.35"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

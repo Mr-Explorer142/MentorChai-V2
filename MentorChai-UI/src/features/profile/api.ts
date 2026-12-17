@@ -103,14 +103,22 @@ export async function deleteDocument(type: DocumentType): Promise<User> {
   return data.data
 }
 
-/** Owner-only preview: documents live on the API's private disk. */
+/**
+ * Owner-only preview: documents live in the private R2 bucket, so the API
+ * returns a short-lived signed URL instead of streaming the file bytes.
+ * The tab is opened synchronously first so popup blockers don't veto it
+ * after the async request.
+ */
 export async function openDocumentPreview(type: DocumentType): Promise<void> {
-  const { data } = await apiClient.get<Blob>(`/profile/documents/${type}`, {
-    responseType: "blob",
-  })
-  const url = URL.createObjectURL(data)
-  window.open(url, "_blank", "noopener,noreferrer")
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  const previewWindow = window.open("", "_blank")
+  const { data } = await apiClient.get<{ data: { url: string; expires_at: string } }>(
+    `/profile/documents/${type}`,
+  )
+  if (previewWindow) {
+    previewWindow.location.href = data.data.url
+  } else {
+    window.open(data.data.url, "_blank", "noopener,noreferrer")
+  }
 }
 
 export async function createAchievement(payload: {

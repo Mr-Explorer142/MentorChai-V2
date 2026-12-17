@@ -18,7 +18,8 @@ class AchievementFactory extends Factory
             'mentor_profile_id' => MentorProfile::factory(),
             'title' => fake()->words(3, true),
             'description' => fake()->sentence(),
-            'image_path' => null,
+            'image_url' => null,
+            'image_public_id' => null,
             'sort_order' => 0,
         ];
     }

@@ -30,7 +30,8 @@ return new class extends Migration
         });
 
         Schema::table('student_profiles', function (Blueprint $table) use ($educationLevels, $occupations) {
-            $table->string('avatar_url')->nullable();
+            $table->text('avatar_url')->nullable();
+            $table->string('avatar_public_id')->nullable();
             $table->enum('current_education_level', $educationLevels)->nullable();
             $table->string('institution_name')->nullable();
             $table->enum('occupation_type', $occupations)->nullable();
@@ -57,7 +58,7 @@ return new class extends Migration
 
         Schema::table('student_profiles', function (Blueprint $table) {
             $table->dropColumn([
-                'avatar_url', 'current_education_level', 'institution_name',
+                'avatar_url', 'avatar_public_id', 'current_education_level', 'institution_name',
                 'occupation_type', 'occupation_detail', 'occupation_proof_path', 'nid_photo_path',
             ]);
         });
