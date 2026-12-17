@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'mentor@mentorchai.test',
             'password' => Hash::make('password'),
             'role' => 'mentor',
+            'email_verified_at' => now(),
             'last_seen_at' => now(),
         ]);
 
@@ -26,6 +27,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'student@mentorchai.test',
             'password' => Hash::make('password'),
             'role' => 'student',
+            'email_verified_at' => now(),
             'last_seen_at' => now()->subMinute(),
         ]);
 
@@ -150,6 +152,7 @@ class DatabaseSeeder extends Seeder
                 'email' => str()->slug($data['name']).'@mentorchai.test',
                 'password' => Hash::make('password'),
                 'role' => 'mentor',
+                'email_verified_at' => now(),
                 'last_seen_at' => $data['last_seen_at'],
             ]);
             $profile = MentorProfile::create([
@@ -186,6 +189,7 @@ class DatabaseSeeder extends Seeder
                 'email' => str()->slug($name).'@mentorchai.test',
                 'password' => Hash::make('password'),
                 'role' => 'student',
+                'email_verified_at' => now(),
                 'last_seen_at' => now()->subHours($i + 2),
             ]);
             StudentProfile::create([

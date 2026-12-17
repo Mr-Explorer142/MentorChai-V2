@@ -49,6 +49,12 @@ class SocialAuthService
                 'avatar_url' => $avatarUrl,
             ]);
 
+            // The provider verified ownership of this email address.
+            if (! $user->hasVerifiedEmail()) {
+                $user->verificationCode()->delete();
+                $user->markEmailAsVerified();
+            }
+
             return $user;
         }
 

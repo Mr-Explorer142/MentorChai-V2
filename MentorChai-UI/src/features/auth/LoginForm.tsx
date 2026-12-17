@@ -53,6 +53,11 @@ export function LoginForm() {
     try {
       const result = await loginRequest(values)
       setSession(result.data, result.token)
+      if (result.needs_email_verification) {
+        toast.warning("Please verify your email to continue.")
+        navigate("/verify-email", { replace: true })
+        return
+      }
       toast.success(`Welcome back, ${result.data.name.split(" ")[0]}!`)
       navigate("/dashboard", { replace: true })
     } catch (error) {
