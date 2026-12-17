@@ -6,6 +6,8 @@
 
 > **Short, flexible, affordable live mentorship — learn in real time, in minutes, not months.**
 
+> **MentorChai V2** — the successor to [MentorChai V1](https://github.com/Mr-Explorer142/MentorChai).
+
 [![Laravel](https://img.shields.io/badge/Laravel-13.46-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
 [![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)](https://www.php.net)
 [![React](https://img.shields.io/badge/React-19.3-61DAFB?logo=react&logoColor=black)](https://react.dev)
