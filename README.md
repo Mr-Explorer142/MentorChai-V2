@@ -2,7 +2,7 @@
   <img src="MentorChai-UI/public/favicon.svg" width="96" height="96" alt="MentorChai logo — an open book with a live play symbol on a teal tile" />
 </p>
 
-# MentorChai
+# MentorChai <i>(I want a mentor)</i>
 
 > **Short, flexible, affordable live mentorship — learn in real time, in minutes, not months.**
 
