@@ -27,7 +27,7 @@
   --secondary-foreground: #115e59;
 
   --muted: #eaf3f3;
-  --muted-foreground: #4a6b6f;
+  --muted-foreground: #456368;
 
   --accent: #f59e0b;
   --accent-foreground: #422006;
@@ -35,8 +35,8 @@
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
 
-  --border: #d5e4e4;
-  --input: #d5e4e4;
+  --border: #dbe7e7;
+  --input: #c9dcdd;
   --ring: #14b8a6;
 
   --chart-1: #0d9488;
@@ -51,7 +51,7 @@
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #eaf3f3;
   --sidebar-accent-foreground: #115e59;
-  --sidebar-border: #d5e4e4;
+  --sidebar-border: #dbe7e7;
   --sidebar-ring: #14b8a6;
 }
 
@@ -59,10 +59,10 @@
   --background: #0b1517;
   --foreground: #e6f4f3;
 
-  --card: #112123;
+  --card: #122528;
   --card-foreground: #e6f4f3;
 
-  --popover: #112123;
+  --popover: #142a2d;
   --popover-foreground: #e6f4f3;
 
   --primary: #2dd4bf;
@@ -72,7 +72,7 @@
   --secondary-foreground: #99f6e4;
 
   --muted: #162b2e;
-  --muted-foreground: #8fb3b5;
+  --muted-foreground: #a3c2c4;
 
   --accent: #fbbf24;
   --accent-foreground: #1c1203;
@@ -80,8 +80,8 @@
   --destructive: #f87171;
   --destructive-foreground: #1c1203;
 
-  --border: #1e3a3d;
-  --input: #1e3a3d;
+  --border: #23484c;
+  --input: #2b5459;
   --ring: #2dd4bf;
 
   --chart-1: #2dd4bf;
@@ -96,7 +96,7 @@
   --sidebar-primary-foreground: #04201d;
   --sidebar-accent: #162b2e;
   --sidebar-accent-foreground: #e6f4f3;
-  --sidebar-border: #1e3a3d;
+  --sidebar-border: #23484c;
   --sidebar-ring: #2dd4bf;
 }
 
@@ -265,6 +265,14 @@
     transparent 1.7px
   );
   background-size: 14px 14px;
+}
+
+/* Clean hover lift for landing/profile cards — token-driven, motion-safe. */
+@utility card-hover {
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 @utility hero-blob-amber {

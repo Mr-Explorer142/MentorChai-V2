@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="MentorChai-UI/public/favicon.svg" width="96" height="96" alt="MentorChai logo — an open book with a live play symbol on a teal tile" />
+</p>
+
 # MentorChai
 
 > **Short, flexible, affordable live mentorship — learn in real time, in minutes, not months.**
@@ -42,7 +46,9 @@ built-in **Agora** video room (mic, camera, screen share, in-call chat) at
 - **Professional public profiles** for both roles — education history (SSC→PhD, institution + result),
   preferred working hours, achievements, occupation — with student reviews on mentor profiles
 - **Verified mentors** — badge + listing only when the profile is 100% complete **and** manually
-  verified in the database (`is_verified`); NID/occupation documents are stored privately
+  verified in the database (`is_verified`); NID/occupation documents are stored privately.
+  Listing cards show each mentor's highest education level and the institution it was earned at,
+  and the mentors page offers one-click filters for the **top 10 most common skills** in the database
 - **Online/offline presence** — heartbeat keeps mentor cards/profiles showing who's live now
 - **Dashboard charts (Recharts)** — earnings (mentors) / spending (students) + session minutes, last 6 months
 - **Token auth** — Laravel Sanctum Bearer tokens, role-based (`mentor` / `student`) accounts
@@ -183,9 +189,9 @@ the hero headline accent and decorative blobs. Both themes meet WCAG AA contrast
 |---|---|---|---|
 | `--background` | `#F8FAFA` | `#0B1517` | Page background |
 | `--foreground` | `#0F2A2E` | `#E6F4F3` | Body text |
-| `--card` | `#FFFFFF` | `#112123` | Cards |
-| `--border` | `#D5E4E4` | `#1E3A3D` | Borders |
-| `--muted` / fg | `#EAF3F3` / `#4A6B6F` | `#162B2E` / `#8FB3B5` | Subtle surfaces / secondary text |
+| `--card` | `#FFFFFF` | `#122528` | Cards |
+| `--border` | `#DBE7E7` | `#23484C` | Borders |
+| `--muted` / fg | `#EAF3F3` / `#456368` | `#162B2E` / `#A3C2C4` | Subtle surfaces / secondary text |
 | `--primary` | `#0D9488` (Teal 600) | `#2DD4BF` (Teal 400) | Nav, links, primary buttons |
 | `--secondary` | `#F0FDFA` / fg `#115E59` | `#12302F` / fg `#99F6E4` | Soft teal surfaces |
 | `--accent` | `#F59E0B` (Amber 500) | `#FBBF24` (Amber 400) | **CTA buttons**, stars, LIVE badge |
@@ -251,7 +257,7 @@ npm run lint                  # oxlint
 The seeder also creates 5 more Bangladeshi mentors (HSC Physics, IELTS English, Laravel,
 React/TypeScript, data science — mentor rates ৳400–800/hr, sessions from ৳150), 3 more
 students, completed/scheduled/**live** sessions and reviews. All prices are BDT (৳);
-the logo is an open book with an amber live-play badge.
+the logo is a minimal open book with an integrated amber live-play triangle on a teal tile.
 If the API is offline, the UI gracefully falls back to sample mentors.
 
 ### Environment variables
@@ -300,7 +306,7 @@ Pusher in production).
 | POST | `/auth/logout` | Sanctum | Revokes current token |
 | GET | `/auth/me` | Sanctum | Current user + profile |
 | GET | `/mentors?search=&topic=&institution=&min_price=&max_price=&min_rating=&status=online\|offline&sort=price_asc\|price_desc\|rating_desc\|students_desc\|newest` | public | Filterable/sortable mentors (verified+complete only); **online mentors always rank first**, chosen sort applies within each group; each row includes `students_taught` (distinct students in completed sessions) |
-| GET | `/mentors/meta` | public | Distinct topics + institutions from listed mentors' profiles, price bounds — feeds the filter dropdowns |
+| GET | `/mentors/meta` | public | Distinct topics + institutions from listed mentors' profiles, price bounds, and `top_skills` (top 10 most common expertise tags with mentor counts, among listed mentors) — feeds the mentors-page filter sidebar |
 | GET | `/mentors/{user}` | public* | Mentor showcase (education, achievements, hours) — \*404 unless verified+complete (owner preview allowed) |
 | GET | `/mentors/{user}/sessions` · `/reviews` | public* | Mentor's sessions / student reviews |
 | GET | `/students/{user}` · `/reviews` | public | Student profile + stats / reviews they wrote |
@@ -405,8 +411,25 @@ logged in; `is_online` = last seen within 3 minutes.
 - [x] Video sessions embedded in the session room — Agora RTC, paid-only tokens, both-leave completion, in-call chat, post-call review prompt
 - [ ] Production storage: Cloudinary for photo uploads, Cloudflare R2 for file uploads
 - [ ] Mentor availability calendar + reminders
-- [ ] Admin moderation for mentor verification
+- [ ] Admin panel — mentor verification moderation + misuse-report review queue
+- [ ] AssemblyAI voice moderation for live sessions (see planned design below)
 - [ ] Code-splitting & bundle budget (video page already lazy-loaded; main chunk still large)
+
+### Planned: voice moderation with AssemblyAI + admin panel
+
+> **Not yet implemented.** No AssemblyAI integration, admin panel, moderation tables, or
+> related endpoints/env vars exist in the codebase today — this section documents the intended
+> design so the future build has a spec to follow.
+
+- **Detection:** live-session audio is transcribed via the **AssemblyAI API**; abusive, profane,
+  or otherwise misused language is detected automatically from the transcript.
+- **Reporting:** each flagged segment is sent to the **admin panel** with context — session ID,
+  participants, timestamp, and the flagged transcript excerpt — for human review.
+- **No automatic punishment:** detection only *reports*; whether to warn, suspend, or ban a user
+  is always an admin decision in the panel (which will also host the existing mentor-verification
+  moderation queue).
+- **Secrets:** the AssemblyAI key will live API-side only (planned `ASSEMBLYAI_API_KEY`), never
+  in the UI bundle — same principle as the Agora App Certificate and payment keys.
 
 ## What I learned / engineering decisions
 

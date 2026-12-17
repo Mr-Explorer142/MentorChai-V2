@@ -164,22 +164,24 @@ export function MentorsPage() {
   }
 
   const resultsGrid = isLoading ? (
-    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3" aria-label="Loading mentors">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-label="Loading mentors">
       {Array.from({ length: 6 }).map((_, i) => (
         <MentorCardSkeleton key={i} />
       ))}
     </div>
   ) : mentors.length === 0 ? (
-    <div className="flex flex-col items-center py-16 text-center">
-      <SearchX className="size-12 text-muted-foreground" aria-hidden />
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-border bg-card px-4 py-16 text-center">
+      <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary ring-1 ring-primary/15">
+        <SearchX className="size-6" aria-hidden />
+      </span>
       <h2 className="mt-4 text-xl font-semibold">No mentors match those filters</h2>
-      <p className="mt-2 text-muted-foreground">Try widening the price range or clearing a filter or two.</p>
-      <Button type="button" variant="outline" className="mt-5 border-primary text-primary hover:bg-secondary hover:text-secondary-foreground" onClick={clearAll}>
+      <p className="mt-2 max-w-sm text-muted-foreground">Try widening the price range or clearing a filter or two.</p>
+      <Button type="button" variant="outline" className="mt-5 text-primary hover:bg-secondary hover:text-secondary-foreground" onClick={clearAll}>
         Clear all filters
       </Button>
     </div>
   ) : (
-    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       {mentors.map((mentor) => (
         <MentorCard key={mentor.id} mentor={mentor} />
       ))}
@@ -187,75 +189,13 @@ export function MentorsPage() {
   )
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Find your mentor</h1>
-        <p className="mt-3 text-lg text-muted-foreground">
+        <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">Find your mentor</h1>
+        <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
           Verified mentors ready for a short, affordable live session.
         </p>
       </div>
-
-      {/* Search + sort bar (always visible) */}
-      <Card className="mt-8">
-        <CardContent className="pt-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                type="search"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search mentor name or topic…"
-                aria-label="Search mentors by name or topic"
-                className="pl-9"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-44 shrink-0">
-                <Label htmlFor="sort-by" className="sr-only">Sort by</Label>
-                <NativeSelect id="sort-by" value={filters.sort ?? "newest"} onChange={(v) => updateParam("sort", v === "newest" ? "" : v)}>
-                  {SORT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </NativeSelect>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                className="relative shrink-0 border-primary text-primary hover:bg-secondary hover:text-secondary-foreground lg:hidden"
-                onClick={() => setDrawerOpen(true)}
-                aria-haspopup="dialog"
-              >
-                <SlidersHorizontal aria-hidden /> Filters
-                {filterCount > 0 && (
-                  <Badge className="absolute -right-2 -top-2 size-5 justify-center rounded-full bg-accent p-0 text-[11px] font-bold text-accent-foreground">
-                    {filterCount}
-                  </Badge>
-                )}
-              </Button>
-            </div>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <span role="status">
-              {!isLoading && `${mentors.length} mentor${mentors.length === 1 ? "" : "s"} found`}
-            </span>
-            {chips.map((chip) => (
-              <Badge key={chip.key} variant="secondary" className="gap-1 py-1 pr-1.5">
-                {chip.label}
-                <button
-                  type="button"
-                  onClick={chip.onRemove}
-                  aria-label={`Remove filter ${chip.label}`}
-                  className="rounded-full p-0.5 hover:bg-primary hover:text-primary-foreground"
-                >
-                  <X className="size-3" aria-hidden />
-                </button>
-              </Badge>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Mobile/tablet filter drawer */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
@@ -267,13 +207,14 @@ export function MentorsPage() {
           <div className="flex-1 overflow-y-auto px-5 py-4">
             <MentorFiltersPanel {...panelProps} idPrefix="drawer" />
           </div>
-          <SheetFooter className="border-t border-border p-4 sm:justify-between">
-            <Button type="button" variant="outline" onClick={clearAll}>
+          <SheetFooter className="flex-row gap-2 border-t border-border p-4">
+            <Button type="button" variant="outline" className="h-10" onClick={clearAll}>
               Clear all
             </Button>
             <Button
               type="button"
-              className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300 sm:flex-none"
+              variant="accent"
+              className="h-10 flex-1"
               onClick={() => setDrawerOpen(false)}
             >
               Show {mentors.length} mentor{mentors.length === 1 ? "" : "s"}
@@ -284,23 +225,99 @@ export function MentorsPage() {
 
       <div className="mt-8 flex items-start gap-8">
         {/* Desktop sidebar */}
-        <aside className="sticky top-24 hidden max-h-[calc(100vh-7.5rem)] w-72 shrink-0 overflow-y-auto pr-1 lg:block" aria-label="Mentor filters">
-          <Card>
-            <CardContent className="pt-5">
-              <p className="mb-4 text-sm font-semibold">Filters</p>
+        <aside className="sticky top-24 hidden w-72 shrink-0 self-start lg:block [@media(max-height:780px)]:static" aria-label="Mentor filters">
+          <Card className="gap-0 overflow-hidden py-0 shadow-xs">
+            <CardContent className="px-5 py-5">
               <MentorFiltersPanel {...panelProps} idPrefix="sidebar" />
             </CardContent>
           </Card>
         </aside>
 
-        <section className="min-w-0 flex-1" aria-label="Mentor results">
-          {data?.isFallback && (
-            <p className="mb-4 text-sm text-muted-foreground" role="status">
-              The API seems offline — showing sample mentors (filters apply to them too). Start the Laravel server to see live data.
-            </p>
-          )}
-          {resultsGrid}
-        </section>
+        <div className="min-w-0 flex-1">
+        {/* Search + sort toolbar — width matches the results column (3 cards at xl) */}
+        <Card className="gap-0 overflow-hidden py-0">
+          <CardContent className="px-4 py-4 sm:px-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                  type="search"
+                  value={searchInput}
+                  onChange={(e) => setSearchInput(e.target.value)}
+                  placeholder="Search mentor name or topic…"
+                  aria-label="Search mentors by name or topic"
+                  className="h-10 bg-background pl-10 dark:bg-input/30 lg:h-9"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                  <Label htmlFor="sort-by" className="sr-only">Sort by</Label>
+                  <NativeSelect id="sort-by" value={filters.sort ?? "newest"} onChange={(v) => updateParam("sort", v === "newest" ? "" : v)} className="h-10 bg-background dark:bg-input/30 lg:h-9">
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="relative h-10 flex-1 shrink-0 text-primary hover:bg-secondary hover:text-secondary-foreground sm:flex-none lg:h-9 lg:hidden"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-haspopup="dialog"
+                >
+                  <SlidersHorizontal aria-hidden /> Filters
+                  {filterCount > 0 && (
+                    <Badge variant="accent" className="absolute -top-2 -right-2 size-5 justify-center p-0 text-[11px] font-bold shadow-xs">
+                      {filterCount}
+                    </Badge>
+                  )}
+                </Button>
+              </div>
+            </div>
+
+            <span className="sr-only" role="status">
+              {!isLoading && `${mentors.length} mentor${mentors.length === 1 ? "" : "s"} found`}
+            </span>
+
+            {chips.length > 0 && (
+              <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-border/70 pt-3.5 text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  {!isLoading && `${mentors.length} mentor${mentors.length === 1 ? "" : "s"} found`}
+                </span>
+                {chips.map((chip) => (
+                  <Badge key={chip.key} variant="secondary" className="gap-1 py-1 pr-1.5 ring-1 ring-primary/15">
+                    {chip.label}
+                    <button
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={`Remove filter ${chip.label}`}
+                      className="rounded-full p-0.5 transition-colors hover:bg-primary hover:text-primary-foreground"
+                    >
+                      <X className="size-3" aria-hidden />
+                    </button>
+                  </Badge>
+                ))}
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="ml-auto text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Clear all
+                </button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+          <section aria-label="Mentor results" className="mt-5">
+            {data?.isFallback && (
+              <p className="mb-4 rounded-xl border border-border bg-secondary/60 px-4 py-3 text-sm leading-relaxed text-secondary-foreground" role="status">
+                The API seems offline — showing sample mentors (filters apply to them too). Start the Laravel server to see live data.
+              </p>
+            )}
+            {resultsGrid}
+          </section>
+        </div>
       </div>
     </main>
   )

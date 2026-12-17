@@ -116,6 +116,27 @@ class MentorController extends Controller
             ->sortBy(fn ($t) => strtolower((string) $t))
             ->values();
 
+        // Top 10 most common skills across listed mentors. Grouped
+        // case-insensitively (expertise is free text); the most common
+        // casing is kept for display.
+        $topSkills = $profiles
+            ->flatMap(fn ($p) => $p->expertise ?? [])
+            ->map(fn ($skill) => trim((string) $skill))
+            ->filter()
+            ->groupBy(fn ($skill) => strtolower($skill))
+            ->map(function ($group) {
+                return [
+                    'skill' => $group->mode()[0] ?? $group->first(),
+                    'count' => $group->count(),
+                ];
+            })
+            ->sortBy([
+                ['count', 'desc'],
+                ['skill', 'asc'],
+            ])
+            ->take(10)
+            ->values();
+
         $institutions = $profiles
             ->flatMap(fn ($p) => collect($p->education_history ?? [])->pluck('institution'))
             ->filter()
@@ -126,6 +147,7 @@ class MentorController extends Controller
         return response()->json([
             'data' => [
                 'topics' => $topics,
+                'top_skills' => $topSkills,
                 'institutions' => $institutions,
                 'price_bounds' => [
                     'min' => $profiles->isEmpty() ? null : (float) $profiles->min('hourly_rate'),

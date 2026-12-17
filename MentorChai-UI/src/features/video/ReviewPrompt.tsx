@@ -74,13 +74,16 @@ export function ReviewPrompt({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center gap-1" onMouseLeave={() => setHovered(0)}>
+        <div
+          className="flex items-center justify-center gap-1 rounded-full bg-muted/60 px-3 py-2 ring-1 ring-border/60"
+          onMouseLeave={() => setHovered(0)}
+        >
           {[1, 2, 3, 4, 5].map((value) => (
             <button
               key={value}
               type="button"
               aria-label={`Rate ${value} star${value > 1 ? "s" : ""}`}
-              className="rounded p-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              className="rounded-full p-1 transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               onMouseEnter={() => setHovered(value)}
               onClick={() => setRating(value)}
             >
@@ -105,18 +108,19 @@ export function ReviewPrompt({
           maxLength={2000}
           placeholder="What did you learn? (optional)"
           aria-label="Review comment (optional)"
-          className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         />
 
-        <div className="flex items-center justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onDone} disabled={submitting}>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
+          <Button type="button" variant="outline" onClick={onDone} disabled={submitting} className="w-full sm:w-auto">
             Skip for now
           </Button>
           <Button
             type="button"
-            className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+             variant="accent"
             onClick={() => void handleSubmit()}
             disabled={rating === 0 || submitting}
+            className="w-full sm:w-auto"
           >
             {submitting ? <Loader2 className="animate-spin" aria-hidden /> : null}
             Submit review

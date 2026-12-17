@@ -10,6 +10,7 @@ import type {
 import {
   ArrowLeft,
   Loader2,
+  MessageSquare,
   Mic,
   MicOff,
   PhoneOff,
@@ -23,6 +24,7 @@ import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -491,7 +493,7 @@ export function VideoSessionPage() {
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center px-4 py-24 text-center">
         <h1 className="text-2xl font-bold tracking-tight">Session not available</h1>
         <p className="mt-3 text-muted-foreground">This session doesn&apos;t exist or you&apos;re not a participant.</p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+        <Button asChild variant="accent" className="mt-8">
           <Link to="/dashboard">Back to dashboard</Link>
         </Button>
       </main>
@@ -520,7 +522,7 @@ export function VideoSessionPage() {
           Video calling unlocks after successful payment. Complete the payment from your
           dashboard to join this session.
         </p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+        <Button asChild variant="accent" className="mt-8">
           <Link to="/dashboard">Go to dashboard</Link>
         </Button>
       </main>
@@ -540,7 +542,7 @@ export function VideoSessionPage() {
             ? "Both participants have left — this session is now marked completed."
             : `Waiting for ${other?.name ?? "the other participant"} to leave to finish the session. A session only completes once both sides have left.`}
         </p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+        <Button asChild variant="accent" className="mt-8">
           <Link to="/dashboard">Back to dashboard</Link>
         </Button>
       </main>
@@ -555,7 +557,7 @@ export function VideoSessionPage() {
         <p className="mt-3 text-muted-foreground">
           This session is <span className="capitalize">{session.status}</span> and can no longer be joined.
         </p>
-        <Button asChild className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+        <Button asChild variant="accent" className="mt-8">
           <Link to="/dashboard">Back to dashboard</Link>
         </Button>
       </main>
@@ -563,14 +565,24 @@ export function VideoSessionPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
       {reviewPrompt}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{session.title}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {session.duration_minutes} min · {formatPrice(session.price)} ·{" "}
-            <span className="capitalize">{session.status}</span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-bold tracking-tight text-balance sm:text-2xl">{session.title}</h1>
+            <Badge
+              variant={session.status === "live" ? "accent" : "secondary"}
+              className="gap-1.5 px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase ring-1 ring-border/50"
+            >
+              {session.status === "live" && (
+                <span className="size-1.5 animate-pulse-dot rounded-full bg-current" aria-hidden />
+              )}
+              {session.status}
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            {session.duration_minutes} min · {formatPrice(session.price)}
             {joining && " · joining…"}
             {!joined && !joining && " · not connected"}
             {joined && !remotePresent && " · waiting for the other participant…"}
@@ -586,7 +598,7 @@ export function VideoSessionPage() {
       {(partnerEnding || partnerEndedFromSession) && (
         <p
           role="status"
-          className="mt-4 rounded-md border border-accent/50 bg-accent/10 px-4 py-3 text-sm"
+          className="mt-4 rounded-xl border border-accent/50 bg-accent/10 px-4 py-3 text-sm ring-1 ring-accent/20"
         >
           {other?.name ?? "The other participant"} ended this session. Please leave the call to
           finish — the session completes once both sides have left.
@@ -596,7 +608,7 @@ export function VideoSessionPage() {
       {joinError && (
         <div
           role="alert"
-          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm"
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm ring-1 ring-destructive/20"
         >
           <span>{joinError}</span>
           <Button size="sm" variant="outline" onClick={() => void join()}>
@@ -609,7 +621,7 @@ export function VideoSessionPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div
               ref={localTileRef}
-              className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted/40 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
+              className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-[#10201f] shadow-sm ring-1 ring-black/5 dark:bg-black/50 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
               aria-label="Your video"
             >
               {(isCameraOff && !isSharing) && (
@@ -632,7 +644,7 @@ export function VideoSessionPage() {
                 </div>
               )}
               <span className="absolute right-3 bottom-3 left-3 flex items-center justify-between">
-                <span className="truncate rounded-md bg-foreground/70 px-2 py-1 text-xs font-medium text-background">
+                <span className="truncate rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
                   You{isSharing ? " — sharing screen" : ""}
                 </span>
                 {isMuted && <MicOff className="size-4 text-destructive" aria-label="Muted" />}
@@ -641,7 +653,7 @@ export function VideoSessionPage() {
 
             <div
               ref={remoteTileRef}
-              className="relative aspect-video overflow-hidden rounded-lg border border-border bg-muted/40 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
+              className="relative aspect-video overflow-hidden rounded-2xl border border-border bg-[#10201f] shadow-sm ring-1 ring-black/5 dark:bg-black/50 [&>video]:h-full [&>video]:w-full [&>video]:object-cover"
               aria-label={`${other?.name ?? "Other participant"}'s video`}
             >
               {(!remotePresent || remoteCameraOff) && (
@@ -664,19 +676,22 @@ export function VideoSessionPage() {
                 </div>
               )}
               <span className="absolute right-3 bottom-3 left-3 flex items-center justify-between">
-                <span className="truncate rounded-md bg-foreground/70 px-2 py-1 text-xs font-medium text-background">
+                <span className="truncate rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
                   {remotePresent ? (other?.name ?? "Participant") : "Waiting…"}
                 </span>
               </span>
             </div>
           </div>
 
-        <aside className="flex min-h-72 flex-col rounded-xl border border-border bg-card">
-          <div className="flex flex-1 flex-col p-4">
-            <h2 className="text-sm font-semibold">In-call chat</h2>
-            <div ref={chatScrollRef} className="mt-3 flex-1 space-y-2 overflow-y-auto pr-1" aria-label="Chat messages">
+        <aside className="flex min-h-72 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs lg:min-h-0">
+          <div className="flex flex-1 flex-col">
+            <h2 className="flex items-center gap-2 border-b border-border/70 px-4 py-3 text-sm font-semibold">
+              <MessageSquare className="size-4 text-primary" aria-hidden /> In-call chat
+            </h2>
+            <div className="flex flex-1 flex-col p-4 pt-3">
+            <div ref={chatScrollRef} className="max-h-72 flex-1 space-y-2 overflow-y-auto pr-1 lg:max-h-none" aria-label="Chat messages">
               {messages.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No messages yet — say hello.</p>
+                <p className="rounded-lg bg-muted/60 px-3 py-4 text-center text-sm text-muted-foreground">No messages yet — say hello.</p>
               ) : (
                 messages.map((message) => {
                   const mine = message.user_id === currentUser?.id
@@ -684,8 +699,10 @@ export function VideoSessionPage() {
                     <div key={message.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                       <div
                         className={cn(
-                          "max-w-[85%] rounded-lg px-3 py-2 text-sm",
-                          mine ? "bg-primary text-primary-foreground" : "bg-muted",
+                          "max-w-[85%] rounded-2xl px-3 py-2 text-sm shadow-xs",
+                          mine
+                            ? "rounded-br-md bg-primary text-primary-foreground"
+                            : "rounded-bl-md bg-muted text-foreground",
                         )}
                       >
                         {!mine && message.user_name && (
@@ -722,15 +739,17 @@ export function VideoSessionPage() {
                 {sendingChat ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
               </Button>
             </form>
+            </div>
           </div>
         </aside>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <div className="sticky bottom-3 z-20 mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 rounded-2xl border border-border bg-popover/95 px-3 py-3 shadow-lg backdrop-blur-sm sm:gap-3">
         <Button
           type="button"
-          variant={isMuted ? "secondary" : "outline"}
-          size="icon"
+          variant={isMuted ? "outline" : "secondary"}
+          size="icon-lg"
+          className={cn("rounded-full", isMuted && "border-destructive/50 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive")}
           aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
           aria-pressed={isMuted}
           onClick={toggleMute}
@@ -740,8 +759,9 @@ export function VideoSessionPage() {
         </Button>
         <Button
           type="button"
-          variant={isCameraOff ? "secondary" : "outline"}
-          size="icon"
+          variant={isCameraOff ? "outline" : "secondary"}
+          size="icon-lg"
+          className={cn("rounded-full", isCameraOff && "border-destructive/50 bg-destructive/10 text-destructive hover:bg-destructive/15 hover:text-destructive")}
           aria-label={isCameraOff ? "Turn camera on" : "Turn camera off"}
           aria-pressed={isCameraOff}
           onClick={toggleCamera}
@@ -751,8 +771,9 @@ export function VideoSessionPage() {
         </Button>
         <Button
           type="button"
-          variant={isSharing ? "secondary" : "outline"}
-          size="icon"
+          variant={isSharing ? "default" : "secondary"}
+          size="icon-lg"
+          className="rounded-full"
           aria-label={isSharing ? "Stop screen sharing" : "Share screen"}
           aria-pressed={isSharing}
           onClick={() => void toggleScreenShare()}
@@ -760,9 +781,12 @@ export function VideoSessionPage() {
         >
           <ScreenShare aria-hidden />
         </Button>
+        <span className="hidden h-8 w-px bg-border sm:block" aria-hidden />
         <Button
           type="button"
           variant="outline"
+          size="lg"
+          className="rounded-full"
           onClick={() => void handleLeave(false)}
           disabled={leaving || !joined}
         >
@@ -772,6 +796,8 @@ export function VideoSessionPage() {
         <Button
           type="button"
           variant="destructive"
+          size="lg"
+          className="rounded-full"
           onClick={() => void handleLeave(true)}
           disabled={leaving || !joined}
         >

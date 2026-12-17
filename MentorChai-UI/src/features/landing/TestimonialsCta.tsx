@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { cn, getInitials } from "@/lib/utils"
 
+import { SectionHeader } from "./SectionHeader"
+
 const testimonials = [
   {
     quote:
@@ -141,12 +143,7 @@ export function Testimonials() {
   return (
     <section aria-labelledby="testimonials-heading">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Loved by learners</p>
-          <h2 id="testimonials-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Small sessions, big progress
-          </h2>
-        </div>
+        <SectionHeader eyebrow="Loved by learners" headingId="testimonials-heading" title="Small sessions, big progress" />
 
         <div className="relative mt-10">
           <Button
@@ -191,7 +188,7 @@ export function Testimonials() {
               role="group"
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${testimonials.length}: ${t.name}`}
-              className="flex w-full shrink-0 snap-start flex-col gap-4 py-5 lg:w-auto lg:snap-none"
+              className="card-hover flex w-full shrink-0 snap-start flex-col gap-4 py-5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5 lg:w-auto lg:snap-none"
             >
               <CardHeader className="flex flex-row items-center justify-between gap-3">
                 <Quote className="size-5 text-primary" aria-hidden />
@@ -239,7 +236,7 @@ export function Testimonials() {
 export function CtaBanner() {
   return (
     <section aria-label="Get started with MentorChai" className="px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-      <div className="relative mx-auto max-w-7xl rounded-xl bg-primary px-5 py-10 text-center text-primary-foreground sm:px-12 sm:py-14">
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-2xl bg-primary px-5 py-10 text-center text-primary-foreground shadow-lg shadow-primary/20 ring-1 ring-primary/30 sm:px-12 sm:py-14">
         <div className="relative">
           <h2 className="mx-auto max-w-2xl text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
             Your next breakthrough is one short session away.
@@ -249,7 +246,7 @@ export function CtaBanner() {
             coffee break.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Button asChild size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+            <Button asChild size="lg"  variant="accent">
               <Link to="/mentors">
                 Find a Mentor <ArrowRight aria-hidden />
               </Link>

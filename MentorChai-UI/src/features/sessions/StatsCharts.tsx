@@ -34,8 +34,9 @@ export function StatsCharts() {
   const hasData = (data?.totals.completed_sessions ?? 0) > 0
 
   return (
-    <Card className="mt-8">
-      <CardHeader className="flex-row flex-wrap items-start justify-between gap-3 space-y-0">
+    <Card className="mt-6 gap-0 overflow-hidden py-0 sm:mt-8">
+      <div className="h-1 bg-primary" aria-hidden />
+      <CardHeader className="flex-row flex-wrap items-start justify-between gap-3 space-y-0 border-b border-border/70 px-4 py-5 sm:px-6">
         <div>
           <CardTitle className="flex items-center gap-2">
             {chart === "money" ? (
@@ -58,7 +59,7 @@ export function StatsCharts() {
           </TabsList>
         </Tabs>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-4 py-5 sm:px-6">
         {isLoading ? (
           <div className="space-y-3" aria-label="Loading charts">
             <Skeleton className="h-64 w-full" />
@@ -78,8 +79,8 @@ export function StatsCharts() {
                 <AreaChart data={data?.series ?? []} margin={{ top: 8, right: 12, bottom: 0, left: 4 }}>
                   <defs>
                     <linearGradient id="moneyFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#F59E0B" stopOpacity={0.45} />
-                      <stop offset="100%" stopColor="#F59E0B" stopOpacity={0.05} />
+                      <stop offset="0%" stopColor="var(--chart-2)" stopOpacity={0.45} />
+                      <stop offset="100%" stopColor="var(--chart-2)" stopOpacity={0.05} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
@@ -103,10 +104,10 @@ export function StatsCharts() {
                   <Area
                     type="monotone"
                     dataKey="money"
-                    stroke="#F59E0B"
+                    stroke="var(--chart-2)"
                     strokeWidth={2.5}
                     fill="url(#moneyFill)"
-                    dot={{ r: 3, fill: "#F59E0B" }}
+                    dot={{ r: 3, fill: "var(--chart-2)" }}
                     activeDot={{ r: 5 }}
                   />
                 </AreaChart>
@@ -130,7 +131,7 @@ export function StatsCharts() {
                       color: "var(--foreground)",
                     }}
                   />
-                  <Bar dataKey="minutes" fill="var(--primary)" radius={[6, 6, 0, 0]} maxBarSize={44} />
+                  <Bar dataKey="minutes" fill="var(--chart-1)" radius={[6, 6, 0, 0]} maxBarSize={44} />
                 </BarChart>
               )}
             </ResponsiveContainer>

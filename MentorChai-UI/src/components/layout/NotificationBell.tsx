@@ -179,7 +179,7 @@ export function NotificationBell() {
         aria-label="Notifications"
         className="flex max-h-[min(70vh,calc(100dvh-6rem))] w-[min(24rem,calc(100vw-2rem))] flex-col gap-0 overflow-hidden p-0"
       >
-        <div className="relative border-b border-border px-5 py-4">
+        <div className="relative border-b border-border bg-secondary/40 px-5 py-4 dark:bg-secondary/30">
           <h2 className="text-lg leading-none font-semibold">Notifications</h2>
           <p className="mt-1.5 text-sm text-muted-foreground">
             Session requests, decisions, and payments — with actions inline.
@@ -229,8 +229,8 @@ export function NotificationBell() {
                   key={notification.id}
                   onClick={() => void handleItemClick(notification)}
                   className={cn(
-                    "rounded-lg border border-border p-4",
-                    unread ? "bg-secondary/60" : "bg-card",
+                    "rounded-xl border border-border p-4 shadow-xs transition-colors hover:border-primary/40",
+                    unread ? "bg-secondary/60 dark:bg-secondary/40" : "bg-card",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">

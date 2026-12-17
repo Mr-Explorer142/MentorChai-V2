@@ -106,6 +106,9 @@ export interface Mentor {
   isOnline: boolean
   studentsTaught: number
   institutions: string[]
+  /** Level + institution of the mentor's highest education (for cards). */
+  highestEducationLevel: EducationLevel | null
+  highestInstitution: string | null
 }
 
 export type SessionStatus = "pending_approval" | "scheduled" | "live" | "completed" | "cancelled" | "rejected"

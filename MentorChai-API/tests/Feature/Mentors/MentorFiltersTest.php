@@ -138,6 +138,43 @@ class MentorFiltersTest extends TestCase
             ->assertJsonPath('data.price_bounds.min', 450);
     }
 
+    public function test_meta_returns_top_10_skills_by_frequency_among_listed_mentors_only(): void
+    {
+        $this->makeListedMentor([], ['expertise' => ['Laravel', 'PHP', 'MySQL']]);
+        $this->makeListedMentor([], ['expertise' => ['laravel', 'PHP']]);
+        $this->makeListedMentor([], ['expertise' => ['PHP', 'React']]);
+        $this->makeListedMentor([], ['expertise' => [
+            'Skill01', 'Skill02', 'Skill03', 'Skill04', 'Skill05', 'Skill06',
+            'Skill07', 'Skill08', 'Skill09', 'Skill10', 'Skill11', 'Skill12',
+        ]]);
+
+        // Unverified mentor: excluded from meta even though the profile is complete.
+        $unverified = User::factory()->mentor()->create();
+        MentorProfile::factory()->create([
+            'user_id' => $unverified->id,
+            'is_verified' => false,
+            'headline' => 'Hidden mentor',
+            'expertise' => ['Laravel', 'HiddenSkill'],
+            'hourly_rate' => 500,
+            'education_history' => [
+                ['level' => 'ssc', 'institution' => 'Dhaka College', 'result' => 'GPA 5.00', 'passing_year' => 2012],
+                ['level' => 'hsc', 'institution' => 'Dhaka College', 'result' => 'GPA 5.00', 'passing_year' => 2014],
+            ],
+        ]);
+
+        $topSkills = $this->getJson('/api/v1/mentors/meta')->assertOk()->json('data.top_skills');
+
+        $this->assertCount(10, $topSkills);
+        $this->assertSame('PHP', $topSkills[0]['skill']);
+        $this->assertSame(3, $topSkills[0]['count']);
+        $this->assertSame('laravel', strtolower($topSkills[1]['skill']));
+        $this->assertSame(2, $topSkills[1]['count']);
+        $this->assertFalse(
+            collect($topSkills)->contains('skill', 'HiddenSkill'),
+            'Unverified mentors must not contribute to top skills.'
+        );
+    }
+
     public function test_students_taught_counts_distinct_students_in_completed_sessions_only(): void
     {
         $mentor = $this->makeListedMentor();

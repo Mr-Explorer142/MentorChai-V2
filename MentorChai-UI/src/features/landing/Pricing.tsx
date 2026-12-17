@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 
+import { SectionHeader } from "./SectionHeader"
+
 const tiers = [
   {
     name: "Quick Question",
@@ -36,15 +38,12 @@ export function Pricing() {
   return (
     <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 border-y border-border">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Pricing</p>
-          <h2 id="pricing-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Pay per session. That&apos;s it.
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Mentors set their own rates — these are typical MentorChai prices. No subscriptions.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Pricing"
+          headingId="pricing-heading"
+          title="Pay per session. That's it."
+          subtitle="Mentors set their own rates — these are typical MentorChai prices. No subscriptions."
+        />
 
         <div className="mx-auto mt-12 grid max-w-md gap-6 md:max-w-none md:grid-cols-3 md:gap-4 lg:gap-6">
           {tiers.map((tier) => (
@@ -52,12 +51,12 @@ export function Pricing() {
               key={tier.name}
               className={
                 tier.featured
-                  ? "relative h-full border-primary shadow-none"
-                  : "relative h-full"
+                  ? "card-hover relative h-full border-primary/60 shadow-md shadow-primary/10 ring-1 ring-primary/30 hover:-translate-y-0.5"
+                  : "card-hover relative h-full hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5"
               }
             >
               {tier.featured && (
-                <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground">
+                <Badge variant="accent" className="absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-1 shadow-xs">
                   Most popular
                 </Badge>
               )}
@@ -81,12 +80,8 @@ export function Pricing() {
               <CardFooter className="md:px-5 lg:px-6">
                 <Button
                   asChild
-                  className={
-                    tier.featured
-                      ? "w-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
-                      : "w-full"
-                  }
-                  variant={tier.featured ? "default" : "outline"}
+                  className="w-full"
+                  variant={tier.featured ? "accent" : "outline"}
                 >
                   <Link to="/mentors">{tier.cta}</Link>
                 </Button>

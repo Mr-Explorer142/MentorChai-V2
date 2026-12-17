@@ -90,10 +90,10 @@ export function SessionActions({
   // Mentor deciding on a fresh request.
   if (user.role === "mentor" && session.status === "pending_approval") {
     return (
-      <div className={cn("flex items-center gap-2", className)}>
+      <div className={cn("flex flex-wrap items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+           variant="accent"
           disabled={responding !== null}
           onClick={() => void handleRespond("accept")}
         >
@@ -133,10 +133,10 @@ export function SessionActions({
     (session.status === "scheduled" || session.status === "live")
   ) {
     return (
-      <div className={cn("flex items-center gap-2", className)}>
+      <div className={cn("flex flex-wrap items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+           variant="accent"
           onClick={() => handleJoin()}
         >
           <Video aria-hidden /> Join Session
@@ -159,10 +159,10 @@ export function SessionActions({
     }
 
     return (
-      <div className={cn("flex items-center gap-2", className)}>
+      <div className={cn("flex flex-wrap items-center gap-2", className)}>
         <Button
           size="sm"
-          className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
+           variant="accent"
           disabled={paying}
           onClick={() => setPayDialogOpen(true)}
         >
@@ -181,7 +181,7 @@ export function SessionActions({
             </DialogHeader>
 
             {session.mentor && (
-              <div className="flex items-center gap-3 rounded-lg border border-border bg-secondary/50 p-3">
+              <div className="flex items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3 ring-1 ring-primary/10">
                 <Avatar className="size-11 shrink-0">
                   {(session.mentor.mentor_profile?.avatar_url ?? session.mentor.profile?.avatar_url) && (
                     <AvatarImage
@@ -216,7 +216,7 @@ export function SessionActions({
               </div>
             )}
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-3 text-sm min-[480px]:grid-cols-2">
               <div>
                 <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <CalendarClock className="size-3.5" aria-hidden /> Date &amp; time
@@ -271,7 +271,7 @@ export function SessionActions({
               <Button
                 type="button"
                 variant="outline"
-                className="h-auto flex-col items-start gap-1 py-3 text-left"
+                className="h-auto flex-col items-start gap-1 rounded-xl px-4 py-3.5 text-left transition-colors hover:border-primary/50 hover:bg-secondary"
                 onClick={() => void handlePay("sslcommerz")}
               >
                 <span className="flex items-center gap-2 font-semibold">
@@ -284,7 +284,7 @@ export function SessionActions({
               <Button
                 type="button"
                 variant="outline"
-                className="h-auto flex-col items-start gap-1 py-3 text-left"
+                className="h-auto flex-col items-start gap-1 rounded-xl px-4 py-3.5 text-left transition-colors hover:border-primary/50 hover:bg-secondary"
                 onClick={() => void handlePay("paddle")}
               >
                 <span className="flex items-center gap-2 font-semibold">

@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { apiClient } from "@/lib/api-client"
-import type { Mentor, PaginatedResponse, User } from "@/types/api"
+import type { EducationLevel, Mentor, PaginatedResponse, User } from "@/types/api"
 
 import { fallbackMentors } from "./fallback"
+
+/** Rank for picking the strongest education entry (index in EDUCATION_LEVELS). */
+const EDUCATION_RANK: EducationLevel[] = ["ssc", "hsc", "bachelor", "honors", "masters", "phd", "other"]
 
 export interface MentorFilters {
   search?: string
@@ -18,12 +21,21 @@ export interface MentorFilters {
 
 export interface MentorMeta {
   topics: string[]
+  topSkills: { skill: string; count: number }[]
   institutions: string[]
   priceBounds: { min: number | null; max: number | null }
 }
 
 export function mapUserToMentor(user: User, studentsTaught = 0): Mentor {
   const profile = user.profile ?? user.mentor_profile
+  const history = profile?.education_history ?? []
+  // Pair the highest level with its own institution; fall back to the
+  // strongest entry present so the label and institution always match.
+  const entry =
+    history.find((e) => e.level === profile?.highest_education_level) ??
+    [...history].sort(
+      (a, b) => EDUCATION_RANK.indexOf(b.level) - EDUCATION_RANK.indexOf(a.level),
+    )[0]
   return {
     id: user.id,
     name: user.name,
@@ -38,6 +50,8 @@ export function mapUserToMentor(user: User, studentsTaught = 0): Mentor {
     isOnline: user.is_online ?? false,
     studentsTaught,
     institutions: [...new Set((profile?.education_history ?? []).map((e) => e.institution).filter(Boolean))],
+    highestEducationLevel: entry?.level ?? profile?.highest_education_level ?? null,
+    highestInstitution: entry?.institution ?? null,
   }
 }
 
@@ -62,18 +76,41 @@ export async function fetchMentors(filters: MentorFilters = {}): Promise<Mentor[
 
 export async function fetchMentorMeta(): Promise<MentorMeta> {
   const { data } = await apiClient.get<{
-    data: { topics: string[]; institutions: string[]; price_bounds: { min: number | null; max: number | null } }
+    data: {
+      topics: string[]
+      top_skills?: { skill: string; count: number }[]
+      institutions: string[]
+      price_bounds: { min: number | null; max: number | null }
+    }
   }>("/mentors/meta")
   return {
     topics: data.data.topics,
+    topSkills: data.data.top_skills ?? [],
     institutions: data.data.institutions,
     priceBounds: data.data.price_bounds,
   }
 }
 
 export function fallbackMeta(): MentorMeta {
+  const counts = new Map<string, { skill: string; count: number }>()
+  for (const mentor of fallbackMentors) {
+    const seen = new Set<string>()
+    for (const raw of mentor.expertise) {
+      const skill = raw.trim()
+      const key = skill.toLowerCase()
+      if (!skill || seen.has(key)) continue
+      seen.add(key)
+      const current = counts.get(key)
+      counts.set(key, { skill: current?.skill ?? skill, count: (current?.count ?? 0) + 1 })
+    }
+  }
+  const topSkills = [...counts.values()]
+    .sort((a, b) => b.count - a.count || a.skill.localeCompare(b.skill))
+    .slice(0, 10)
+
   return {
     topics: [...new Set(fallbackMentors.flatMap((m) => m.expertise))].sort(),
+    topSkills,
     institutions: [...new Set(fallbackMentors.flatMap((m) => m.institutions))].sort(),
     priceBounds: {
       min: Math.min(...fallbackMentors.map((m) => m.hourlyRate)),

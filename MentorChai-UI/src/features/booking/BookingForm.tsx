@@ -32,11 +32,15 @@ function Chip({
   return (
     <Button
       type="button"
-      variant={selected ? "default" : "outline"}
+      variant={selected ? "accent" : "outline"}
       size="sm"
       aria-pressed={selected}
       onClick={onClick}
-      className={cn(!selected && "font-normal")}
+      className={cn(
+        "min-h-9 px-3.5",
+        !selected && "font-normal hover:border-primary/40",
+        selected && "ring-2 ring-accent/40 ring-offset-1 ring-offset-background",
+      )}
     >
       {children}
     </Button>
@@ -69,7 +73,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
 
   if (!student || student.role !== "student") {
     return (
-      <Card className="mt-6">
+      <Card>
         <CardContent className="py-8 text-center">
           <p className="font-medium">Only students can book a session.</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -82,7 +86,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
 
   if (student.id === mentor.id) {
     return (
-      <Card className="mt-6">
+      <Card>
         <CardContent className="py-8 text-center">
           <p className="font-medium">This is your own profile.</p>
           <p className="mt-1 text-sm text-muted-foreground">You can&apos;t book a session with yourself.</p>
@@ -204,7 +208,7 @@ export function BookingForm({ mentor }: { mentor: User }) {
                       maxLength={1000}
                       placeholder="Any questions or specific topics you'd like to cover in this session…"
                       aria-label="Note for mentor (optional)"
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      className="w-full rounded-lg border border-input bg-background/60 px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       {...field}
                     />
                   </FormControl>
@@ -219,36 +223,40 @@ export function BookingForm({ mentor }: { mentor: User }) {
 
             <Separator />
 
-            <dl className="space-y-1.5 text-sm" aria-live="polite">
-              <div className="flex justify-between">
+            <dl className="space-y-2 rounded-xl bg-secondary/60 px-4 py-3.5 text-sm ring-1 ring-border/60" aria-live="polite">
+              <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Mentor rate</dt>
-                <dd>{formatPrice(hourlyRate)} /hour</dd>
+                <dd className="tabular-nums">{formatPrice(hourlyRate)} /hour</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Duration</dt>
-                <dd>
+                <dd className="tabular-nums">
                   {hours} {hours === 1 ? "hour" : "hours"} ({durationMinutes} min)
                 </dd>
               </div>
-              <div className="flex justify-between text-base font-semibold">
+              <div className="flex justify-between gap-3 border-t border-border/70 pt-2 text-base font-semibold">
                 <dt>Total after acceptance</dt>
-                <dd className="text-primary">{formatPrice(total)}</dd>
+                <dd className="text-primary tabular-nums">{formatPrice(total)}</dd>
               </div>
             </dl>
           </CardContent>
         </Card>
 
-        <Button
-          type="submit"
-          disabled={isSubmitting || topics.length === 0}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300"
-        >
-          {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
-          {isSubmitting ? "Sending request…" : `Request session · ${formatPrice(total)}`}
-        </Button>
-        <p className="text-center text-xs text-muted-foreground">
-          No payment yet — you&apos;ll pay from your dashboard once the mentor accepts your request.
-        </p>
+        <div className="sticky bottom-3 z-10 rounded-xl border border-border bg-popover/95 p-3 shadow-lg backdrop-blur-sm sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+          <Button
+            type="submit"
+            disabled={isSubmitting || topics.length === 0}
+            variant="accent"
+            size="lg"
+            className="w-full"
+          >
+            {isSubmitting ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
+            {isSubmitting ? "Sending request…" : `Request session · ${formatPrice(total)}`}
+          </Button>
+          <p className="mt-2.5 text-center text-xs text-muted-foreground">
+            No payment yet — you&apos;ll pay from your dashboard once the mentor accepts your request.
+          </p>
+        </div>
       </form>
     </Form>
   )

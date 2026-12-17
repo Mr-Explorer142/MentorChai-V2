@@ -1,11 +1,11 @@
-import { ArrowRight, BadgeCheck, Clock, GraduationCap, Star } from "lucide-react"
+import { ArrowRight, BadgeCheck, Clock, GraduationCap, Star, Users } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
-import { PresenceDot } from "@/features/profile/ProfileBadges"
+import { educationLevelLabel } from "@/features/profile/api"
 import { formatPrice, getInitials } from "@/lib/utils"
 import type { Mentor } from "@/types/api"
 
@@ -13,7 +13,7 @@ export function MentorCard({ mentor }: { mentor: Mentor }) {
   const profilePath = mentor.id > 0 ? `/mentors/${mentor.id}` : "/mentors"
 
   return (
-    <Card className="flex h-full flex-col transition-shadow hover:shadow-lg hover:shadow-primary/10">
+    <Card className="card-hover flex h-full flex-col hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/10">
       <CardHeader className="flex-row items-start gap-4 space-y-0">
         <div className="relative shrink-0">
           <Link to={profilePath} aria-label={`View ${mentor.name}'s profile`}>
@@ -28,28 +28,33 @@ export function MentorCard({ mentor }: { mentor: Mentor }) {
             aria-hidden
           />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-1.5 font-semibold">
-            <Link to={profilePath} className="truncate underline-offset-4 hover:text-primary hover:underline">
+            <Link to={profilePath} className="min-w-0 truncate underline-offset-4 hover:text-primary hover:underline">
               {mentor.name}
             </Link>
             {mentor.isVerified && (
               <BadgeCheck className="size-4.5 shrink-0 text-primary" aria-label="Verified mentor" />
             )}
           </h3>
-          <p className="truncate text-sm text-primary">{mentor.headline}</p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-sm leading-snug text-primary">{mentor.headline}</p>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <Star className="size-4 fill-accent text-accent" aria-hidden />
-              <span className="font-medium text-foreground">
+              <span className="font-medium text-foreground tabular-nums">
                 {mentor.rating > 0 ? mentor.rating.toFixed(1) : "New"}
               </span>
               {mentor.reviewsCount > 0 && <span>({mentor.reviewsCount} reviews)</span>}
             </span>
-            <PresenceDot isOnline={mentor.isOnline} />
+            {mentor.isOnline && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary ring-1 ring-primary/25">
+                <span className="size-1.5 animate-pulse-dot rounded-full bg-primary" aria-hidden />
+                Online now
+              </span>
+            )}
           </p>
           <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-            <GraduationCap className="size-3.5 text-primary" aria-hidden />
+            <Users className="size-3.5 text-primary" aria-hidden />
             {mentor.studentsTaught > 0
               ? `${mentor.studentsTaught} students taught`
               : "Just joined — no students yet"}
@@ -58,26 +63,59 @@ export function MentorCard({ mentor }: { mentor: Mentor }) {
       </CardHeader>
 
       <CardContent className="flex-1 space-y-3">
-        {mentor.bio && <p className="line-clamp-3 text-sm text-muted-foreground">{mentor.bio}</p>}
+        {(mentor.highestEducationLevel || mentor.highestInstitution) && (
+          <div className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary ring-1 ring-primary/15">
+              <GraduationCap className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                Highest education
+              </p>
+              <p
+                className="truncate text-sm font-medium"
+                title={[
+                  mentor.highestEducationLevel ? educationLevelLabel(mentor.highestEducationLevel) : null,
+                  mentor.highestInstitution,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              >
+                {mentor.highestEducationLevel && educationLevelLabel(mentor.highestEducationLevel)}
+                {mentor.highestEducationLevel && mentor.highestInstitution && (
+                  <span className="text-muted-foreground"> · </span>
+                )}
+                {mentor.highestInstitution && (
+                  <span className="font-normal text-muted-foreground">{mentor.highestInstitution}</span>
+                )}
+              </p>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap gap-1.5">
-          {mentor.expertise.slice(0, 4).map((skill) => (
+          {mentor.expertise.slice(0, 3).map((skill) => (
             <Badge key={skill} variant="secondary" className="font-normal">
               {skill}
             </Badge>
           ))}
+          {mentor.expertise.length > 3 && (
+            <Badge variant="outline" className="font-normal text-muted-foreground">
+              +{mentor.expertise.length - 3} more
+            </Badge>
+          )}
         </div>
       </CardContent>
 
       <CardFooter className="flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <div>
-          <span className="text-lg font-bold text-primary">{formatPrice(mentor.hourlyRate)}</span>
+          <span className="text-lg font-bold text-primary tabular-nums">{formatPrice(mentor.hourlyRate)}</span>
           <span className="text-sm text-muted-foreground"> /hr</span>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
             <Clock className="size-3.5" aria-hidden /> 30-min sessions
           </p>
         </div>
         {mentor.isOnline ? (
-          <Button asChild className="bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+          <Button asChild variant="accent">
             <Link to={`/mentors/${mentor.id}/book`} aria-label={`Book a session with ${mentor.name}`}>
               Book <ArrowRight aria-hidden />
             </Link>
@@ -85,10 +123,11 @@ export function MentorCard({ mentor }: { mentor: Mentor }) {
         ) : (
           <Button
             disabled
+            variant="secondary"
             title="This mentor is currently offline"
             aria-label={`Booking unavailable — ${mentor.name} is offline`}
           >
-            Book <ArrowRight aria-hidden />
+            Offline
           </Button>
         )}
       </CardFooter>

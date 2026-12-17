@@ -39,12 +39,12 @@ import { useAuthStore } from "@/stores/auth-store"
 import type { SessionStatus } from "@/types/api"
 
 const statusStyles: Record<SessionStatus, string> = {
-  pending_approval: "bg-accent/15 text-amber-700 ring-1 ring-accent/25 dark:text-accent",
-  scheduled: "bg-secondary text-secondary-foreground",
-  live: "bg-accent text-accent-foreground",
-  completed: "bg-primary text-primary-foreground",
-  cancelled: "bg-destructive text-destructive-foreground",
-  rejected: "bg-destructive/15 text-destructive",
+  pending_approval: "bg-accent/15 text-foreground ring-1 ring-accent/40",
+  scheduled: "bg-secondary text-secondary-foreground ring-1 ring-border",
+  live: "bg-accent text-accent-foreground shadow-xs",
+  completed: "bg-primary/10 text-primary ring-1 ring-primary/30",
+  cancelled: "bg-destructive/10 text-destructive ring-1 ring-destructive/25",
+  rejected: "bg-destructive/10 text-destructive ring-1 ring-destructive/25",
 }
 
 const statusLabels: Record<SessionStatus, string> = {
@@ -67,7 +67,7 @@ function PaymentBadge({ status }: { status?: string }) {
       )
     case "pending":
       return (
-        <Badge variant="outline" className={`${base} border-accent/50 text-amber-700 dark:text-accent`}>
+        <Badge variant="outline" className={`${base} border-accent/50 bg-accent/10 text-foreground`}>
           <Clock3 className="size-3.5" aria-hidden /> Pending
         </Badge>
       )
@@ -227,18 +227,18 @@ export function DashboardPage() {
   ]
 
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="flex flex-wrap items-center gap-2.5 text-3xl font-bold tracking-tight">
+        <div className="min-w-0">
+          <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
             Ahlan, {user.name.split(" ")[0]}!
-            <Badge variant="secondary" className="gap-1 px-2.5 py-1 text-xs font-semibold capitalize">
+            <Badge variant="secondary" className="gap-1 px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-primary/20">
               <GraduationCap className="size-3.5 text-primary" aria-hidden />
               {user.role}
               {isMentor && <Star className="size-3.5 fill-accent text-accent" aria-hidden />}
             </Badge>
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          <p className="mt-2 max-w-xl leading-relaxed text-muted-foreground">
             {isMentor
               ? "Here are your teaching sessions. Status changes sync to students in real time."
               : "Your upcoming and past live sessions with mentors."}
@@ -258,7 +258,7 @@ export function DashboardPage() {
         {statCards.map((card) => {
           const Icon = card.icon
           return (
-            <Card key={card.label} className="border-border/70 shadow-none">
+            <Card key={card.label} className="card-hover hover:border-primary/30">
               <CardContent className="flex items-center gap-3 p-4 sm:p-5">
                 <span className={`flex size-10 shrink-0 items-center justify-center rounded-full ${card.chipClassName}`}>
                   <Icon className="size-5" aria-hidden />
@@ -267,7 +267,7 @@ export function DashboardPage() {
                   <span className="block truncate text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                     {card.label}
                   </span>
-                  <span className="block truncate text-xl font-bold text-foreground sm:text-2xl">
+                  <span className="block truncate text-xl font-bold text-foreground tabular-nums sm:text-2xl">
                     {statsQuery.isLoading ? "…" : card.value}
                   </span>
                 </span>
@@ -277,14 +277,14 @@ export function DashboardPage() {
         })}
       </div>
 
-      <Card className="mt-6 border-border/70 shadow-none">
-        <CardHeader>
+      <Card className="mt-6 gap-0 overflow-hidden py-0">
+        <CardHeader className="border-b border-border/70 px-4 py-5 sm:px-6">
           <CardTitle className="flex items-center gap-2">
             <CalendarClock className="size-5 text-primary" aria-hidden /> Your sessions
           </CardTitle>
           <CardDescription>Sessions update live for both mentor and student via Laravel Reverb broadcasting.</CardDescription>
         </CardHeader>
-        <CardContent className="px-2 sm:px-4">
+        <CardContent className="px-0 py-0 sm:px-2">{/* mobile: card list; md+: table */}
           {isLoading ? (
             <div className="space-y-3 px-2" aria-label="Loading sessions">
               <Skeleton className="h-14 w-full" />
@@ -292,7 +292,7 @@ export function DashboardPage() {
               <Skeleton className="h-14 w-full" />
             </div>
           ) : !sessions || sessions.length === 0 ? (
-            <div className="py-10 text-center">
+            <div className="px-4 py-12 text-center">
               <p className="font-medium">No sessions yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {isMentor
@@ -300,13 +300,99 @@ export function DashboardPage() {
                   : "Book a short session with a mentor to get started."}
               </p>
               {!isMentor && (
-                <Button asChild className="mt-4 bg-accent text-accent-foreground hover:bg-accent/90 dark:hover:bg-amber-300">
+                <Button asChild variant="accent" className="mt-4">
                   <Link to="/mentors">Browse mentors</Link>
                 </Button>
               )}
             </div>
           ) : (
-            <Table className="min-w-[820px]">
+            <>
+              {/* Mobile / small tablet: stacked session cards (no horizontal scroll) */}
+              <ul className="space-y-3 px-4 py-4 md:hidden">
+                {sessions.map((session) => {
+                  const other = isMentor ? session.student : session.mentor
+                  const otherProfile = isMentor
+                    ? other?.student_profile
+                    : (other?.mentor_profile ?? other?.profile)
+                  const when = new Date(session.scheduled_at)
+                  return (
+                    <li
+                      key={session.id}
+                      className="rounded-xl border border-border bg-background p-4 shadow-xs dark:bg-card"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="min-w-0 font-medium break-words">{session.title}</p>
+                        <Badge
+                          className={`${statusStyles[session.status]} h-6 shrink-0 text-[11px] font-semibold`}
+                        >
+                          {session.status === "live" && (
+                            <span className="size-1.5 animate-pulse-dot rounded-full bg-current" aria-hidden />
+                          )}
+                          {statusLabels[session.status]}
+                        </Badge>
+                      </div>
+
+                      {other && (
+                        <div className="mt-3 flex items-center gap-2.5">
+                          <Avatar className="size-8 shrink-0">
+                            {otherProfile?.avatar_url && (
+                              <AvatarImage src={otherProfile.avatar_url} alt={other.name} />
+                            )}
+                            <AvatarFallback className="bg-secondary text-[11px] font-semibold text-primary">
+                              {getInitials(other.name)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <Link
+                            to={isMentor ? `/students/${other.id}` : `/mentors/${other.id}`}
+                            className="min-w-0 truncate text-sm font-medium text-primary underline-offset-4 hover:underline"
+                          >
+                            {other.name}
+                          </Link>
+                          <span className="ml-auto shrink-0 text-sm font-semibold tabular-nums">
+                            {formatPrice(session.price)}
+                          </span>
+                        </div>
+                      )}
+
+                      {session.student_note && (
+                        <p className="mt-2.5 line-clamp-2 rounded-lg bg-muted/60 px-2.5 py-2 text-xs text-muted-foreground italic">
+                          &ldquo;{session.student_note}&rdquo;
+                        </p>
+                      )}
+
+                      <dl className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <div>
+                          <dt className="sr-only">When</dt>
+                          <dd className="font-medium text-foreground">
+                            {when.toLocaleDateString(undefined, { dateStyle: "medium" })}{" "}
+                            <span className="font-normal text-muted-foreground">
+                              · {when.toLocaleTimeString(undefined, { timeStyle: "short" })}
+                            </span>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="sr-only">Duration</dt>
+                          <dd>{session.duration_minutes} min</dd>
+                        </div>
+                        <div className="ml-auto">
+                          <dt className="sr-only">Payment</dt>
+                          <dd>
+                            <PaymentBadge status={session.payment_status} />
+                          </dd>
+                        </div>
+                      </dl>
+
+                      <div className="mt-3.5 border-t border-border/70 pt-3.5 [&>div]:flex-wrap [&_button]:flex-1 sm:[&_button]:flex-none">
+                        <SessionActions session={session} />
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+
+              {/* md+: table */}
+              <div className="hidden overflow-x-auto md:block">
+                <Table className="min-w-[760px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Session</TableHead>
@@ -370,7 +456,10 @@ export function DashboardPage() {
                       <TableCell className="text-right whitespace-nowrap">{session.duration_minutes} min</TableCell>
                       <TableCell className="text-right font-medium whitespace-nowrap">{formatPrice(session.price)}</TableCell>
                       <TableCell className="whitespace-nowrap">
-                        <Badge className={`${statusStyles[session.status]} h-6 text-[11px] font-semibold whitespace-nowrap`}>
+                        <Badge className={`${statusStyles[session.status]} h-6 gap-1.5 text-[11px] font-semibold whitespace-nowrap`}>
+                          {session.status === "live" && (
+                            <span className="size-1.5 animate-pulse-dot rounded-full bg-current" aria-hidden />
+                          )}
                           {statusLabels[session.status]}
                         </Badge>
                       </TableCell>
@@ -384,7 +473,9 @@ export function DashboardPage() {
                   )
                 })}
               </TableBody>
-            </Table>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

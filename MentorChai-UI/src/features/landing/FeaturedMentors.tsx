@@ -12,16 +12,16 @@ export function FeaturedMentors() {
     <section id="mentors" aria-labelledby="mentors-heading" className="scroll-mt-20">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Featured mentors</p>
-            <h2 id="mentors-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold tracking-wide text-primary uppercase">Featured mentors</p>
+            <h2 id="mentors-heading" className="mt-2 text-3xl font-bold tracking-tight text-balance sm:text-4xl">
               Learn from people who ship
             </h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">
+            <p className="mt-3 max-w-xl leading-relaxed text-muted-foreground">
               Top-rated mentors available for a short session this week.
             </p>
           </div>
-          <Button asChild variant="outline" className="border-primary text-primary hover:bg-secondary hover:text-secondary-foreground">
+          <Button asChild variant="outline" className="border-primary/40 text-primary hover:bg-secondary hover:text-secondary-foreground">
             <Link to="/mentors">
               View all mentors <ArrowRight aria-hidden />
             </Link>

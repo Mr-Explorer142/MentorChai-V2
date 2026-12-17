@@ -44,12 +44,15 @@ const socials = [
   { label: "Blog feed", icon: Rss },
 ]
 
+const linkClass =
+  "text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:text-primary"
+
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-secondary/40">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
-          <div className="space-y-4">
+    <footer className="border-t border-border bg-secondary/40 dark:bg-secondary/25">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-14 lg:px-8">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-1">
             <Logo />
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
               Short, flexible, affordable live mentorship — so education fits your
@@ -61,7 +64,7 @@ export function Footer() {
                   key={label}
                   href="#"
                   aria-label={`MentorChai on ${label}`}
-                  className="flex size-9 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  className="flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground shadow-xs transition-colors hover:border-primary/50 hover:bg-secondary hover:text-primary"
                 >
                   <Icon className="size-4" aria-hidden />
                 </a>
@@ -71,22 +74,16 @@ export function Footer() {
 
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
-              <h3 className="text-sm font-semibold text-foreground">{column.title}</h3>
-              <ul className="mt-3 space-y-2">
+              <h3 className="text-sm font-semibold tracking-wide text-foreground">{column.title}</h3>
+              <ul className="mt-3.5 space-y-2.5">
                 {column.links.map((link) => (
                   <li key={link.href + link.label}>
                     {link.href.startsWith("/") && link.href.includes("#") ? (
-                      <a
-                        href={link.href}
-                        className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                      >
+                      <a href={link.href} className={linkClass}>
                         {link.label}
                       </a>
                     ) : (
-                      <Link
-                        to={link.href}
-                        className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                      >
+                      <Link to={link.href} className={linkClass}>
                         {link.label}
                       </Link>
                     )}
@@ -96,21 +93,21 @@ export function Footer() {
             </nav>
           ))}
 
-          <div>
-            <h3 className="text-sm font-semibold text-foreground">Start learning</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <h3 className="text-sm font-semibold tracking-wide text-foreground">Start learning</h3>
+            <p className="mt-3.5 text-sm leading-relaxed text-muted-foreground">
               Book a 30-minute session today — from just ৳150.
             </p>
             <Link
               to="/mentors"
-              className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               Browse mentors →
             </Link>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
           <p>© {currentYear} MentorChai. Brewed with care.</p>
           <p>Teal for focus, amber for the good stuff.</p>
         </div>

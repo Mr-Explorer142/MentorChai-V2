@@ -10,6 +10,8 @@ import type { LucideIcon } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
+import { SectionHeader } from "./SectionHeader"
+
 interface Feature {
   icon: LucideIcon
   title: string
@@ -59,23 +61,19 @@ export function Features() {
   return (
     <section id="features" aria-labelledby="features-heading" className="scroll-mt-20">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Why MentorChai</p>
-          <h2 id="features-heading" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Mentorship that fits real life
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Everything is designed around one idea: small, live, affordable sessions beats
-            passive videos you never finish.
-          </p>
-        </div>
+        <SectionHeader
+          eyebrow="Why MentorChai"
+          headingId="features-heading"
+          title="Mentorship that fits real life"
+          subtitle="Everything is designed around one idea: small, live, affordable sessions beats passive videos you never finish."
+        />
 
-        <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, description }) => (
             <li key={title}>
-              <Card className="h-full shadow-none">
+              <Card className="card-hover h-full hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md hover:shadow-primary/5">
                 <CardHeader>
-                  <span className="mb-2 flex size-11 items-center justify-center rounded-lg bg-secondary text-primary">
+                  <span className="mb-2 flex size-11 items-center justify-center rounded-lg bg-secondary text-primary ring-1 ring-primary/15">
                     <Icon className="size-5" aria-hidden />
                   </span>
                   <CardTitle className="text-lg">{title}</CardTitle>
