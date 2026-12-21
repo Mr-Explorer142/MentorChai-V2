@@ -9,6 +9,7 @@
         "php": "^8.3",
         "boogiefromzk/agora-token": "^1.0",
         "cloudinary/cloudinary_php": "^3.3",
+        "fakerphp/faker": "^1.24",
         "laravel/framework": "^13.17",
         "laravel/reverb": "^1.15",
         "laravel/sanctum": "^4.0",
@@ -17,7 +18,6 @@
         "league/flysystem-aws-s3-v3": "^3.35"
     },
     "require-dev": {
-        "fakerphp/faker": "^1.23",
         "laravel/boost": "^2.11",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
